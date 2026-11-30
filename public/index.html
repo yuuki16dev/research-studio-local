@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Research Studio — テーマを入れるだけのAIリサーチ自動化</title>
+  <meta name="description"
+    content="Research Studio は、テーマを入力するだけでWeb検索・専門サイト巡回・AI分析を行い、Claude連携プロンプト・商用PDFレポート・Excel・Markdownをワンクリックで出力するリサーチ自動化ダッシュボードです。" />
+  <meta name="theme-color" content="#070a14" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=2.20.1" />
+  <link rel="stylesheet" href="/css/print.css?v=2.20.1" />
+  <script src="/js/theme-init.js"></script>
+</head>
+
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <!-- ============================================================ HEADER -->
+    <header class="topbar glass" id="topbar">
+      <a class="brand" href="/" id="brand-link" aria-label="Research Studio ホーム">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <defs>
+              <linearGradient id="bm" x1="0" y1="0" x2="32" y2="32">
+                <stop stop-color="#8b7bff" />
+                <stop offset="1" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#bm)" />
+            <circle cx="14" cy="14" r="6.2" stroke="#fff" stroke-width="2.4" />
+            <path d="m18.6 18.6 5.4 5.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="2" fill="#fff" />
+          </svg>
+        </span>
+        <span class="brand-text"><strong>Research Studio</strong><small>AI Research Automation</small></span>
+      </a>
+
+      <div class="status-pill" id="status-pill" title="接続ステータス">
+        <i class="dot"></i><span id="status-text">接続中…</span>
+      </div>
+
+      <nav class="topbar-actions" aria-label="グローバル">
+        <button class="btn btn-danger btn-sm" id="btn-topbar-cancel" type="button" title="実行中のリサーチを中止"
+          style="display: none;"><span data-icon="stop"></span><span class="label">調査を中止</span></button>
+        <button class="btn btn-primary-gradient btn-sm" id="btn-open-presentation-maker" type="button"
+          title="企画書・資料からプレゼンスライドを作成"><span data-icon="monitor"></span><span class="label">スライド作成</span></button>
+        <button class="btn btn-ghost btn-sm" id="btn-history" type="button" title="リサーチ履歴"><span
+            data-icon="history"></span><span class="label">履歴</span></button>
+        <button class="btn btn-ghost btn-sm" id="btn-tour" type="button" title="使い方ガイド &amp; クイックツアー"><span
+            data-icon="sparkles"></span><span class="label">使い方</span></button>
+        <button class="btn btn-ghost btn-sm" id="btn-settings" type="button" title="API設定"><span
+            data-icon="key"></span><span class="label">設定</span></button>
+
+        <span class="topbar-divider" aria-hidden="true"></span>
+
+        <!-- ユーティリティ・ツールボタン群 (アイコン表示) -->
+        <button class="btn btn-ghost btn-sm btn-icon" id="btn-usage" type="button" title="API利用状況 &amp; クォータ"
+          aria-label="クォータ"><span data-icon="chart"></span><span class="label">クォータ</span></button>
+        <button class="btn btn-ghost btn-sm btn-icon" id="btn-mobile" type="button" title="スマホ連携"
+          aria-label="スマホ連携"><span data-icon="smartphone"></span><span class="label">スマホ連携</span></button>
+        <button class="btn btn-ghost btn-sm btn-icon" id="btn-guide" type="button" title="APIキー取得ガイド &amp; GitHubお問い合わせ"
+          aria-label="ガイド・問い合わせ"><span data-icon="help-circle"></span><span class="label">ガイド・問い合わせ</span></button>
+        <button class="btn btn-ghost btn-sm btn-icon" id="btn-changelog" type="button" title="アップデート履歴 &amp; リリースノート"
+          aria-label="更新履歴"><span data-icon="book-open"></span><span class="label">更新履歴</span></button>
+        <button class="btn btn-ghost btn-sm btn-icon" id="btn-theme" type="button" title="テーマ切替 (ライト/ダーク)"
+          aria-label="ライト/ダーク切替"><span data-icon="sun" class="only-dark"></span><span data-icon="moon"
+            class="only-light"></span></button>
+        <button class="btn btn-ghost btn-sm btn-icon btn-shutdown" id="btn-power-shutdown" type="button"
+          title="アプリを終了 (サーバー停止)" aria-label="アプリ終了"><span data-icon="power"></span></button>
+
+        <span class="topbar-divider" aria-hidden="true"></span>
+
+        <!-- ユーザー認証 & 残り回数メーター (Auth & Quota Meter) -->
+        <div class="auth-meter-container" id="auth-meter-container">
+          <!-- 未ログイン時 -->
+          <button class="btn btn-primary-gradient btn-sm" id="btn-open-auth-modal" type="button" title="ログインまたは無料会員登録">
+            <span data-icon="user"></span><span class="label">ログイン</span>
+          </button>
+          <!-- ログイン済またはローカル時 -->
+          <button class="user-quota-badge" id="user-quota-badge" type="button" style="display: none;"
+            title="月間リサーチ残り回数・プロフィール・アカウント詳細">
+            <span class="user-avatar-badge" id="user-avatar-badge">👤</span>
+            <span class="user-name-badge" id="user-name-badge" style="display: none;"></span>
+            <span class="user-plan-pill" id="user-plan-pill">FREE</span>
+            <span class="user-quota-count" id="user-quota-count">残り <strong>3</strong> / 3 回</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <div id="anonymous-mode-banner" class="anonymous-cloud-banner" role="status" hidden
+      style="background: rgba(245, 158, 11, 0.16); border-bottom: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; text-align: center; padding: 6px 12px; font-size: 12.5px; font-weight: 600;">
+      テスト公開中：履歴は他の利用者と共有されます
+    </div>
+
+    <main id="main">
+      <!-- ============================================================ HERO -->
+      <section class="hero" id="hero">
+        <div class="hero-badge"><span data-icon="sparkles"></span><span>Gemini × Web検索 × 自動レポート</span></div>
+        <h1 class="hero-title">知りたいテーマを入れるだけで、<br class="sp-only" /><span class="grad-text">プロのリサーチが即座に完成。</span></h1>
+        <p class="lead">Web全体・専門サイトをAIが横断分析し、エグゼクティブ要約・比較表・商用PDFまで自動生成します。</p>
+      </section>
+
+      <!-- =================================================== CONTROL PANEL -->
+      <section class="panel glass control search-hero-card" id="control-panel" aria-labelledby="control-title">
+        <h2 class="visually-hidden" id="control-title">リサーチ条件の入力</h2>
+        <form id="research-form" autocomplete="off" novalidate>
+          <!-- メイン検索入力ボックス -->
+          <div class="search-main-box">
+            <!-- リサーチ目的プリセット（1クリック設定チップ） -->
+            <div class="research-presets-bar" id="research-presets-bar">
+              <span class="presets-label"><span data-icon="sparkles"></span>目的プリセット:</span>
+              <div class="presets-chips" role="toolbar" aria-label="目的別リサーチプリセット">
+                <button type="button" class="preset-chip" data-preset="compare" title="競合3〜5社の料金・機能・強み弱みを徹底比較">
+                  <span class="pc-icon">⚔️</span><span>競合・製品比較</span>
+                </button>
+                <button type="button" class="preset-chip" data-preset="market" title="市場規模・ターゲット課題・収益モデルを調査">
+                  <span class="pc-icon">💡</span><span>新規事業・市場調査</span>
+                </button>
+                <button type="button" class="preset-chip" data-preset="tool" title="料金プラン・無料枠・導入事例・実際の口コミ">
+                  <span class="pc-icon">🛠️</span><span>ツール選定・導入</span>
+                </button>
+                <button type="button" class="preset-chip" data-preset="risk" title="導入時の注意点・セキュリティ・法的リスク">
+                  <span class="pc-icon">⚠️</span><span>リスク・課題</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="search-input-wrap">
+              <span class="search-icon-decor" data-icon="search" aria-hidden="true"></span>
+              <div class="search-input-body">
+                <textarea id="theme-input" name="theme" rows="2" maxlength="300"
+                  placeholder="何について調べますか？（例: 個人開発ツールのマネタイズ事例と価格設定、生成AIの業務活用...、または特定URL）" required></textarea>
+                <div id="url-mode-badge" class="url-mode-badge" style="display: none;">
+                  <span data-icon="sparkles"></span>
+                  <span>🌐 Webサイト・特定URLダイレクト分析モード（対象サイトの競合・特徴・評判を徹底解剖）</span>
+                </div>
+                <!-- URL vs URL 直接対決モードバッジ (v2.15.0) -->
+                <div id="dual-url-badge" class="dual-url-badge" style="display: none;">
+                  <span data-icon="sparkles"></span>
+                  <span>⚔️ URL vs URL 直接対決モード（2サイトを並列クロールして機能対照表・料金・レーダー比較）</span>
+                </div>
+                <!-- テーマ推敲・プロ調査切り口サジェスト (v2.14.0) -->
+                <div id="theme-polisher-wrap" class="theme-polisher-wrap" style="display: none;">
+                  <div class="theme-polisher-label"><span data-icon="sparkles"></span><span>おすすめのプロ調査切り口:</span></div>
+                  <div class="theme-polisher-chips" id="theme-polisher-chips"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="search-bottom-bar">
+              <!-- 左側：出力スタイル（方向性）＆ 調査の深さ -->
+              <div class="search-bottom-left">
+                <!-- 出力スタイル・方向性セレクター（案A） -->
+                <div class="style-selector-wrap" id="style-selector-wrap">
+                  <button type="button" class="btn-style-selector" id="btn-style-selector" aria-haspopup="listbox"
+                    aria-expanded="false" title="出力形式・方向性を選択">
+                    <span class="style-icon" id="style-current-icon">🌟</span>
+                    <span class="style-name" id="style-current-name">AIおまかせ（自動最適化）</span>
+                    <span data-icon="chevron-down" class="style-arrow"></span>
+                  </button>
+
+                  <div class="style-dropdown-menu" id="style-dropdown-menu" role="listbox" hidden>
+                    <button type="button" class="style-opt active" data-style="auto" role="option" aria-selected="true">
+                      <span class="so-icon">🌟</span>
+                      <div class="so-info">
+                        <strong>AIおまかせ（自動最適化・推奨）</strong>
+                        <small>検索ワードの意図を分析し、最も伝わる構造を動的設計</small>
+                      </div>
+                    </button>
+                    <button type="button" class="style-opt" data-style="business" role="option">
+                      <span class="so-icon">📊</span>
+                      <div class="so-info">
+                        <strong>ビジネス・戦略資料</strong>
+                        <small>エグゼクティブサマリー・市場KPI・競合比較表</small>
+                      </div>
+                    </button>
+                    <button type="button" class="style-opt" data-style="decision" role="option">
+                      <span class="so-icon">🧭</span>
+                      <div class="so-info">
+                        <strong>意思決定・稟議・ROI重視</strong>
+                        <small>「結局どれを選ぶべき？」・選定基準・定量的根拠</small>
+                      </div>
+                    </button>
+                    <button type="button" class="style-opt" data-style="tech" role="option">
+                      <span class="so-icon">💻</span>
+                      <div class="so-info">
+                        <strong>技術・エンジニアリング実装</strong>
+                        <small>アーキテクチャ・選定比較・コード例・落とし穴</small>
+                      </div>
+                    </button>
+                    <button type="button" class="style-opt" data-style="risk" role="option">
+                      <span class="so-icon">⚠️</span>
+                      <div class="so-info">
+                        <strong>リスク・落とし穴徹底調査</strong>
+                        <small>重大な失敗事例・法的リスク・隠れコスト・デメリット</small>
+                      </div>
+                    </button>
+                    <button type="button" class="style-opt" data-style="cost" role="option">
+                      <span class="so-icon">💰</span>
+                      <div class="so-info">
+                        <strong>コスト・ROI・相見積もり</strong>
+                        <small>初期費用・月額ランニング・無料枠制限・投資回収試算</small>
+                      </div>
+                    </button>
+                    <button type="button" class="style-opt" data-style="brief" role="option">
+                      <span class="so-icon">⚡</span>
+                      <div class="so-info">
+                        <strong>3分クイック要約・箇条書き</strong>
+                        <small>3行サマリー・要点トップ5・結論ファースト</small>
+                      </div>
+                    </button>
+                    <button type="button" class="style-opt" data-style="academic" role="option">
+                      <span class="so-icon">🎓</span>
+                      <div class="so-info">
+                        <strong>学術・体系的サーベイ</strong>
+                        <small>原理・メカニズム・歴史的変遷・未解決課題</small>
+                      </div>
+                    </button>
+                    <div class="style-dropdown-divider"></div>
+                    <button type="button" class="style-opt style-opt-custom" data-style="custom" role="option">
+                      <span class="so-icon">✏️</span>
+                      <div class="so-info">
+                        <strong>カスタム自由指定…</strong>
+                        <small>出力形式や強調したい観点を自分で指示</small>
+                      </div>
+                    </button>
+                  </div>
+                  <input type="hidden" name="purpose" id="purpose-input" value="auto" />
+                </div>
+
+                <!-- モード切り替え（クイック vs ディープ） -->
+                <div class="depth-segmented" role="radiogroup" aria-label="調査の深さ">
+                  <label class="depth-seg-opt" for="depth-quick">
+                    <input type="radio" name="depth" id="depth-quick" value="quick" checked />
+                    <span class="depth-seg-btn">
+                      <span data-icon="zap"></span>
+                      <span class="d-label">クイック</span>
+                      <span class="d-time">約15〜25秒</span>
+                    </span>
+                  </label>
+                  <label class="depth-seg-opt" for="depth-deep">
+                    <input type="radio" name="depth" id="depth-deep" value="deep" />
+                    <span class="depth-seg-btn depth-seg-deep">
+                      <span data-icon="layers"></span>
+                      <span class="d-label">自律深層リサーチ</span>
+                      <span class="d-time">2段階探索・約50〜80秒</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 右側：アクションボタンとショートカット -->
+              <div class="search-actions-wrap">
+                <span class="kbd-hint pc-only"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+                <button type="button" class="btn btn-danger btn-lg" id="btn-form-stop" style="display: none;">
+                  <span data-icon="stop"></span><span>調査を中止</span>
+                </button>
+                <button type="submit" class="btn btn-primary btn-lg btn-start-glow" id="btn-start">
+                  <span data-icon="search"></span><span>リサーチ開始</span><span data-icon="arrow-right"
+                    class="btn-arrow"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- カスタム自由指定入力欄（custom 選択時のみ展開） -->
+          <div class="custom-style-field" id="custom-style-field" hidden>
+            <div class="cs-field-inner glass">
+              <label for="custom-style-input" class="cs-label"><span data-icon="sparkles"></span>独自の出力指示（例:
+                初心者向けにやさしく解説、表を多めに、デメリット中心に...）</label>
+              <input type="text" id="custom-style-input" name="customPurpose" class="input input-sm"
+                placeholder="希望の出力トーンや構造を自由に入力してください" maxlength="200" />
+            </div>
+          </div>
+
+          <!-- おすすめテーマ・チップ（未入力時のみ表示） -->
+          <div class="search-chips-row" id="search-chips-row">
+            <span class="chips-label"><span data-icon="sparkles"></span>おすすめテーマ:</span>
+            <div class="chips" id="example-chips" aria-label="テーマ例">
+              <button type="button" class="chip" data-example="個人開発ツールのマネタイズ事例と価格設定">💰 個人開発マネタイズ</button>
+              <button type="button" class="chip" data-example="生成AIを活用した中小企業の業務効率化事例">🤖 生成AI × 業務効率化</button>
+              <button type="button" class="chip" data-example="最新トレンド" id="chip-example-trend">📱 ショート動画トレンド</button>
+              <button type="button" class="chip" data-example="リモートワーク向けSaaSの料金プラン比較">🧾 SaaS料金比較</button>
+            </div>
+          </div>
+
+          <!-- プログレッシブ・ディスクロージャー（段階的詳細オプション開閉） -->
+          <div class="advanced-filter-drawer">
+            <button type="button" class="btn-filter-toggle" id="btn-toggle-options" aria-expanded="false"
+              aria-controls="options-accordion">
+              <div class="bft-left">
+                <span data-icon="sliders"></span>
+                <span class="bft-title">詳細オプション（調査範囲・期間）</span>
+                <span class="bft-summary" id="options-summary-tag">Web全体 · 直近1年</span>
+              </div>
+              <span class="bft-arrow" data-icon="chevron-down"></span>
+            </button>
+
+            <div class="options-accordion" id="options-accordion" hidden>
+              <div class="options-grid">
+                <fieldset class="option-group">
+                  <legend class="field-label"><span data-icon="layers"></span>調査対象の範囲</legend>
+                  <div class="scope-tabs" role="radiogroup" aria-label="調査対象の範囲">
+                    <label class="scope-tab" for="scope-web">
+                      <input type="radio" name="scope" id="scope-web" value="web" checked />
+                      <span class="scope-icon"><span data-icon="globe"></span></span>
+                      <span class="scope-text"><strong>Web全体</strong><small>総合検索</small></span>
+                    </label>
+                    <label class="scope-tab" for="scope-sns">
+                      <input type="radio" name="scope" id="scope-sns" value="sns" />
+                      <span class="scope-icon"><span data-icon="trending"></span></span>
+                      <span class="scope-text"><strong>SNS・トレンド</strong><small>X / Reddit 等</small></span>
+                    </label>
+                    <label class="scope-tab" for="scope-sites">
+                      <input type="radio" name="scope" id="scope-sites" value="sites" />
+                      <span class="scope-icon"><span data-icon="link"></span></span>
+                      <span class="scope-text"><strong>特定サイト</strong><small>専門サイト巡回</small></span>
+                    </label>
+                  </div>
+                  <div class="sites-field" id="sites-field" hidden>
+                    <input type="text" id="sites-input" name="sites" class="input" placeholder="zenn.dev, qiita.com（任意）"
+                      maxlength="300" />
+                    <p class="field-hint"><span data-icon="sparkles"></span>空欄の場合、テーマに応じた有力専門サイトをAIが自動特定して調査します</p>
+                  </div>
+                </fieldset>
+
+                <fieldset class="option-group period-group">
+                  <div class="period-header">
+                    <legend class="field-label"><span data-icon="calendar"></span>情報の鮮度・対象期間</legend>
+                    <span class="period-rec-tag"><span data-icon="sparkles"></span>最新情報を優先（デフォルト）</span>
+                  </div>
+                  <div class="period-tabs" role="radiogroup" aria-label="情報の鮮度・対象期間">
+                    <label class="period-tab" for="period-year">
+                      <input type="radio" name="period" id="period-year" value="year" checked />
+                      <span class="period-tag-head">
+                        <span class="period-emoji">⚡</span>
+                        <strong>直近1年</strong>
+                        <span class="badge-rec">推奨</span>
+                      </span>
+                      <small id="period-year-subtext">最新動向</small>
+                    </label>
+
+                    <label class="period-tab" for="period-month">
+                      <input type="radio" name="period" id="period-month" value="month" />
+                      <span class="period-tag-head">
+                        <span class="period-emoji">🔥</span>
+                        <strong>直近1ヶ月</strong>
+                      </span>
+                      <small>速報・最新ニュース</small>
+                    </label>
+
+                    <label class="period-tab" for="period-3years">
+                      <input type="radio" name="period" id="period-3years" value="3years" />
+                      <span class="period-tag-head">
+                        <span class="period-emoji">📅</span>
+                        <strong>直近3年</strong>
+                      </span>
+                      <small>ここ数年の変遷</small>
+                    </label>
+
+                    <label class="period-tab" for="period-all">
+                      <input type="radio" name="period" id="period-all" value="all" />
+                      <span class="period-tag-head">
+                        <span class="period-emoji">🌐</span>
+                        <strong>全期間</strong>
+                      </span>
+                      <small>歴史・過去事例</small>
+                    </label>
+
+                    <label class="period-tab" for="period-custom">
+                      <input type="radio" name="period" id="period-custom" value="custom" />
+                      <span class="period-tag-head">
+                        <span class="period-emoji">⏳</span>
+                        <strong>年代指定</strong>
+                      </span>
+                      <small>過去を自由指定</small>
+                    </label>
+                  </div>
+
+                  <div class="custom-period-box" id="custom-period-box" hidden>
+                    <div class="cp-inner">
+                      <div class="cp-inputs">
+                        <div class="cp-range-field">
+                          <label for="custom-period-start" class="cp-label">開始年</label>
+                          <select id="custom-period-start" class="input input-sm">
+                            <option value="2015">2015年</option>
+                            <option value="2018">2018年</option>
+                            <option value="2019">2019年</option>
+                            <option value="2020" selected>2020年</option>
+                            <option value="2021">2021年</option>
+                            <option value="2022">2022年</option>
+                            <option value="2023">2023年</option>
+                            <option value="2024">2024年</option>
+                            <option value="2025">2025年</option>
+                          </select>
+                        </div>
+                        <span class="cp-sep">〜</span>
+                        <div class="cp-range-field">
+                          <label for="custom-period-end" class="cp-label">終了年</label>
+                          <select id="custom-period-end" class="input input-sm">
+                            <option value="2018">2018年</option>
+                            <option value="2019">2019年</option>
+                            <option value="2020">2020年</option>
+                            <option value="2021">2021年</option>
+                            <option value="2022">2022年</option>
+                            <option value="2023" selected>2023年</option>
+                            <option value="2024">2024年</option>
+                            <option value="2025">2025年</option>
+                            <option value="2026">2026年</option>
+                          </select>
+                        </div>
+                        <div class="cp-free-field">
+                          <label for="custom-period-text" class="cp-label">自由入力（例: 2022年以前、2010年代）</label>
+                          <input type="text" id="custom-period-text" class="input input-sm" placeholder="2020〜2023年"
+                            maxlength="60" />
+                        </div>
+                      </div>
+                      <div class="cp-preset-chips">
+                        <span class="cp-preset-label">クイック選択:</span>
+                        <button type="button" class="chip chip-sm" data-cp-preset="2020〜2023年">2020〜2023年</button>
+                        <button type="button" class="chip chip-sm" data-cp-preset="2022年以前">2022年以前</button>
+                        <button type="button" class="chip chip-sm" data-cp-preset="2015〜2020年">2015〜2020年</button>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="option-group authority-group">
+                  <div class="period-header">
+                    <legend class="field-label"><span data-icon="shield"></span>ソース信頼性フィルター</legend>
+                    <span class="period-rec-tag"><span data-icon="sparkles"></span>公的・IR優先</span>
+                  </div>
+                  <label class="toggle-control-label" for="check-authoritative">
+                    <input type="checkbox" id="check-authoritative" name="authoritative" />
+                    <span class="toggle-control-switch"></span>
+                    <span class="toggle-control-text">
+                      <strong>🏛️ 一次情報・公的データを優先</strong>
+                      <small>官公庁白書（.go.jp）、大学研究（.ac.jp）、企業公式IR・決算開示を優先し、まとめ・アフィリエイト系記事を排除</small>
+                    </span>
+                  </label>
+                </fieldset>
+
+                <fieldset class="option-group context-group byod-group">
+                  <div class="period-header">
+                    <legend class="field-label"><span data-icon="file-text"></span><span id="byod-legend-text">手元の参考資料・データ投入 (BYOD) ＆ 参考URL</span></legend>
+                    <span class="period-rec-tag"><span data-icon="sparkles"></span>ハイブリッド分析</span>
+                  </div>
+
+                  <!-- BYOD ファイルドラッグ＆ドロップ (D-4: クラウド版では非表示) -->
+                  <div class="byod-dropzone" id="byod-dropzone" data-local-only="attachment" tabindex="0" role="button" aria-label="ファイルをアップロード">
+                    <input type="file" id="byod-file-input" multiple accept=".pdf,.xlsx,.xls,.csv,.txt,.md,.json"
+                      style="display: none;" />
+                    <div class="byod-drop-content">
+                      <span class="byod-drop-icon">📂</span>
+                      <div class="byod-drop-text">
+                        <strong>ファイル（PDF / Excel / CSV / テキスト等）をドラッグ＆ドロップ</strong>
+                        <small>またはクリックして手持ち資料を選択（複数ファイル対応・ブラウザ内で即時テキスト抽出）</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="byod-files-list" id="byod-files-list" data-local-only="attachment" style="display: none;"></div>
+
+                  <!-- 参考URL先行分析 -->
+                  <div class="byod-url-input-wrap">
+                    <div class="byod-url-row">
+                      <span class="byod-url-icon">🔗</span>
+                      <input type="url" id="byod-url-input" class="input input-sm"
+                        placeholder="先行調査したい特定URL（競合サイト、製品ページ、ニュース等）を入力して追加" />
+                      <button type="button" class="btn btn-secondary btn-sm" id="btn-add-ref-url"><span
+                          data-icon="plus">+</span>追加</button>
+                    </div>
+                    <div class="byod-urls-list" id="byod-urls-list" style="display: none;"></div>
+                  </div>
+
+                  <!-- 前提条件・メモ欄 (D-4: クラウド版では非表示) -->
+                  <div class="byod-memo-wrap" id="byod-memo-wrap" data-local-only="attachment">
+                    <label for="reference-context-input" class="field-sublabel">前提メモ・補足指示（任意）</label>
+                    <textarea id="reference-context-input" name="referenceContext" class="input input-textarea-sm"
+                      rows="2" maxlength="15000"
+                      placeholder="手持ちの機能リスト、自社サービス概要、比較したい特定URLや前提条件を貼り付けると、Web情報と掛け合わせて分析します"></textarea>
+                  </div>
+                  <p class="field-hint"><span data-icon="sparkles"></span><span id="byod-field-hint">手持ち資料・先行URLの一次情報とWeb最新情報をAIが突き合わせてハイブリッド分析します</span>
+                  </p>
+                </fieldset>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-footer-hint">
+            <p class="mode-hint" id="mode-hint"><span data-icon="info"></span><span>ステータスを確認しています…</span></p>
+            <span class="counter" id="theme-count">0 / 300</span>
+          </div>
+        </form>
+      </section>
+
+      <!-- ======================================================== PROGRESS -->
+      <section class="panel glass progress-panel" id="progress-section" hidden aria-live="polite"
+        aria-labelledby="progress-title">
+        <div class="progress-head">
+          <div class="progress-title-wrap">
+            <span class="pulse-orb" aria-hidden="true"></span>
+            <div>
+              <h2 id="progress-title">リサーチを実行中</h2>
+              <p class="progress-theme" id="progress-theme"></p>
+            </div>
+          </div>
+          <div class="progress-meta">
+            <span class="elapsed" id="progress-elapsed">0:00</span>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-cancel"><span
+                data-icon="stop"></span><span>調査を中止する</span></button>
+          </div>
+        </div>
+
+        <ol class="stepper" id="stepper">
+          <li data-stage="plan"><span class="step-dot"></span><span class="step-label">計画</span></li>
+          <li data-stage="search"><span class="step-dot"></span><span class="step-label">検索</span></li>
+          <li data-stage="analyze"><span class="step-dot"></span><span class="step-label">解析</span></li>
+          <li data-stage="synthesize"><span class="step-dot"></span><span class="step-label">統合</span></li>
+          <li data-stage="done"><span class="step-dot"></span><span class="step-label">完了</span></li>
+        </ol>
+
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+          id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+
+        <div class="progress-reassurance" id="progress-reassurance">
+          <div class="reassurance-icon" id="reassurance-icon">
+            <span data-icon="sparkles"></span>
+          </div>
+          <div class="reassurance-body">
+            <div class="reassurance-title" id="reassurance-title">リサーチを準備中…</div>
+            <div class="reassurance-desc" id="reassurance-desc">AIが調査計画を立案しています。まもなくWeb検索が始まります。</div>
+          </div>
+          <div class="reassurance-badge" id="reassurance-badge">
+            <span class="reassurance-pulse"></span>
+            <span id="reassurance-status-text">通常 15〜30秒</span>
+          </div>
+        </div>
+
+        <!-- 🧠 リアルタイムAI思考プロセス（Live Agent Thinking） -->
+        <div class="live-thinking-card glass" id="live-thinking-card">
+          <div class="lt-head">
+            <div class="lt-badge">
+              <span class="lt-pulse-dot"></span>
+              <span id="lt-phase-label">🧠 AI思考ストリーム</span>
+            </div>
+            <div class="lt-model-badge" id="lt-model-badge"><span data-icon="sparkles"></span><span>自律推論エンジン稼働中</span>
+            </div>
+          </div>
+          <div class="lt-body">
+            <div class="lt-orb-stream" aria-hidden="true">
+              <span class="lt-orb-ring"></span>
+            </div>
+            <div class="lt-text-wrap">
+              <div class="lt-current-thought" id="lt-current-thought">調査テーマを分析し、最適な調査計画と思考フレームワークを自律設計しています…</div>
+              <div class="lt-thought-detail" id="lt-thought-detail">一次ソース・公的機関・現場知見を網羅探索</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-wrap">
+          <div class="log-head"><span data-icon="list"></span>ステップログ<span class="log-count" id="log-count">0</span>
+          </div>
+          <ul class="log" id="log"></ul>
+        </div>
+
+        <div class="progress-aborted" id="progress-aborted-banner" style="display: none;">
+          <div class="aborted-text">
+            <span data-icon="alert"></span>
+            <div>
+              <strong>リサーチを途中で中止しました</strong>
+              <p>取得途中の処理を中断しました。条件を変更してすぐに再実行できます。</p>
+            </div>
+          </div>
+          <div class="aborted-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-progress">閉じる</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-retry-progress"><span
+                data-icon="refresh"></span>再実行する</button>
+          </div>
+        </div>
+
+        <div class="progress-aborted" id="progress-error-banner"
+          style="display: none; border-color: rgba(239, 68, 68, 0.4); background: var(--danger-subtle);">
+          <div class="aborted-text">
+            <span data-icon="alert" style="color: var(--danger-light);"></span>
+            <div>
+              <strong id="progress-error-title" style="color: var(--danger-light);">リサーチ中にエラーが発生しました</strong>
+              <p id="progress-error-desc" style="color: var(--text-2);">エラー内容の詳細</p>
+            </div>
+          </div>
+          <div class="aborted-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-error">閉じる</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-retry-error"><span
+                data-icon="refresh"></span>再試行する</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= RESULTS -->
+      <section class="results" id="results-section" hidden aria-labelledby="results-heading">
+        <h2 class="visually-hidden" id="results-heading">リサーチ結果</h2>
+        <div class="export-bar" id="export-bar">
+          <div class="export-info">
+            <span class="mode-tag" id="result-mode-tag">DEMO</span>
+            <strong id="result-title-mini">—</strong>
+          </div>
+          <div class="export-actions-grouped">
+            <div class="export-primary-group">
+              <button type="button" class="btn btn-primary btn-sm btn-export-highlight" id="btn-export-hub"
+                title="目的別の形式（PDF縦横・PowerPoint・Excel・Markdown・テキスト）を選んで書き出し">
+                <span data-icon="download"></span><span>書き出し</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-pdf" title="デザイン済み商用レポートPDFをプレビュー・出力">
+                <span data-icon="file-text"></span><span>PDF</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-xlsx" title="Excel (.xlsx) 出力">
+                <span data-icon="sheet"></span><span>Excel</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-md" title="Markdown (.md) ファイルを保存＆コピー">
+                <span data-icon="hash"></span><span>MD</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-txt" title="プレーンテキスト (.txt) ファイルを保存＆コピー">
+                <span data-icon="file-text"></span><span>テキスト</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm btn-edit-toggle" id="btn-toggle-edit"
+                title="レポートの文章やタイトルを直接画面上で推敲・編集">
+                <span data-icon="edit"></span><span id="btn-toggle-edit-label">直接編集</span>
+              </button>
+              <button type="button" class="btn btn-deepdive btn-sm" id="btn-open-deepdive"
+                title="このレポートをAIとWeb検索でさらに深掘り質問">
+                <span data-icon="sparkles"></span><span>深掘り質問</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm btn-delta-action" id="btn-delta-tracking"
+                title="前回の調査日以降のWeb新着情報と突き合わせ、変化点や料金改定の差分レポートを自動生成">
+                <span data-icon="refresh"></span><span>新着差分を再調査</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-open-theme-designer"
+                title="レポートのブランド配色やPDF/PowerPoint/Excelのエクスポートテーマを着せ替え">
+                <span data-icon="palette"></span><span>テーマ着せ替え</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm btn-share-action" id="btn-share-report"
+                title="このレポートの閲覧専用URLを発行して第三者と共有">
+                <span data-icon="link"></span><span>共有リンク</span>
+              </button>
+              <!-- 1分間エグゼクティブ音声サマリー (v2.14.0) -->
+              <button type="button" class="btn btn-secondary btn-sm btn-audio-action" id="btn-audio-summary"
+                title="1分間エグゼクティブ音声サマリーを聴く">
+                <span data-icon="volume-2"></span><span>音声要約</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-icon btn-sm btn-collapse-header"
+                id="btn-toggle-bar-compact" title="ヘッダーバーの最小化・展開を切り替え" aria-label="ヘッダー最小化切り替え">
+                <span data-icon="chevron-up" id="icon-toggle-bar"></span>
+              </button>
+            </div>
+
+            <div class="export-secondary-group">
+              <div class="quick-outputs-group" title="社内提出・成果物向けワンクリックコピー">
+                <button type="button" class="btn btn-ghost btn-sm btn-quick-output" id="btn-copy-slack"
+                  title="Slack/Teams報告用1分要約をクリップボードにコピー">
+                  <span data-icon="copy"></span><span class="label">Slack要約</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm btn-quick-output" id="btn-copy-slides"
+                  title="プレゼン・スライド骨子（Markdown/Marp形式）をコピー">
+                  <span data-icon="layers"></span><span class="label">スライド骨子</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm btn-quick-output"
+                  id="btn-open-presentation-from-report" title="このレポートをもとに発表対象を指定してスライドを作成">
+                  <span data-icon="monitor"></span><span class="label">スライド作成</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm btn-quick-output" id="btn-copy-email"
+                  title="上長・役員向け稟議/報告メール文面をコピー">
+                  <span data-icon="file-text"></span><span class="label">報告メール</span>
+                </button>
+              </div>
+
+              <div class="claude-group">
+                <label class="visually-hidden" for="prompt-type">出力形式</label>
+                <select id="prompt-type" class="select-mini" title="Claude/GPTに依頼する出力形式">
+                  <option value="article">記事</option>
+                  <option value="report">レポート</option>
+                  <option value="script">動画台本</option>
+                  <option value="sns">SNS投稿</option>
+                  <option value="custom">★ カスタム</option>
+                </select>
+                <button type="button" class="btn btn-ghost btn-sm btn-claude" id="btn-copy-prompt"
+                  title="プロンプトをクリップボードにコピー">
+                  <span data-icon="copy"></span><span class="label">プロンプト</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" id="btn-edit-prompt-template"
+                  title="プロンプトテンプレートを編集" aria-label="テンプレート編集">
+                  <span data-icon="sparkles"></span>
+                </button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-compare" title="別のレポートと並べて比較">
+                <span data-icon="chart"></span><span>比較</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-result-history" title="過去のリサーチ履歴を開く">
+                <span data-icon="history"></span><span>履歴</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 音声サマリーミニプレイヤー (v2.14.0) -->
+        <div class="audio-player-bar glass" id="audio-player-bar" style="display: none;">
+          <div class="ap-left">
+            <span class="ap-icon">🎧</span>
+            <div class="ap-info">
+              <strong>1分間エグゼクティブ音声サマリー</strong>
+              <small id="ap-status-text">再生準備完了</small>
+            </div>
+          </div>
+          <div class="ap-controls">
+            <button type="button" class="btn btn-primary btn-sm btn-icon" id="btn-audio-toggle" title="再生 / 一時停止">
+              <span id="ap-toggle-icon">▶</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btn-audio-stop" title="停止">
+              <span>⏹</span>
+            </button>
+            <div class="ap-speed-selector">
+              <button type="button" class="btn-ap-speed active" data-speed="1.0">1.0x</button>
+              <button type="button" class="btn-ap-speed" data-speed="1.25">1.25x</button>
+              <button type="button" class="btn-ap-speed" data-speed="1.5">1.5x</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-icon btn-sm" id="btn-audio-close" title="閉じる">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="results-layout">
+          <aside class="toc" id="result-toc" aria-label="目次"></aside>
+          <article class="report" id="report"></article>
+        </div>
+      </section>
+
+      <!-- ============================================================ HOME -->
+      <section class="home" id="home-section">
+        <div class="home-recent" id="home-recent" hidden>
+          <div class="section-head">
+            <div class="sh-left">
+              <h2><span data-icon="history"></span>過去のリサーチ履歴</h2>
+              <span class="count-badge" id="history-total-badge">0件</span>
+            </div>
+            <div class="sh-actions">
+              <div class="history-tabs" role="tablist">
+                <button type="button" class="htab-btn active" id="tab-recent-view" data-view="recent">最新 6 件</button>
+                <button type="button" class="htab-btn" id="tab-all-view" data-view="all">すべての履歴を遡る</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-cross-home"
+                title="複数のレポートを選択して横断統合レポートを生成"><span data-icon="sparkles"></span><span
+                  class="label">クロス統合</span></button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-history-drawer-open"><span
+                  data-icon="sidebar"></span><span class="label">サイドバー</span></button>
+            </div>
+          </div>
+
+          <div class="home-history-search" id="home-history-search-bar" style="display: none;">
+            <div class="hsearch-wrap">
+              <span data-icon="search"></span>
+              <input type="search" class="input" id="home-history-filter" placeholder="過去の調査テーマやキーワードで絞り込む…" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-home-filter"
+                style="display: none;">クリア</button>
+            </div>
+            <div class="drawer-tag-filter-bar" id="home-tag-filter-bar">
+              <button type="button" class="drawer-tag-chip active" data-tag="all">すべて</button>
+              <button type="button" class="drawer-tag-chip" data-tag="pinned">⭐ ピン留め</button>
+              <button type="button" class="drawer-tag-chip" data-tag="ビジネス・戦略">🏢 ビジネス</button>
+              <button type="button" class="drawer-tag-chip" data-tag="技術調査">💻 技術</button>
+              <button type="button" class="drawer-tag-chip" data-tag="意思決定">📊 意思決定</button>
+              <button type="button" class="drawer-tag-chip" data-tag="リスク・課題">⚠️ リスク</button>
+              <button type="button" class="drawer-tag-chip" data-tag="クロス統合">🔄 統合・差分</button>
+            </div>
+          </div>
+
+          <div class="recent-grid" id="recent-grid"></div>
+
+          <div class="history-more-wrap" id="history-more-wrap">
+            <button type="button" class="btn btn-secondary" id="btn-history-load-more">
+              <span data-icon="chevron-down"></span>過去の履歴をもっと遡る (<span id="history-remaining-count">0</span>件)
+            </button>
+          </div>
+        </div>
+
+        <div class="features">
+          <article class="feature glass">
+            <span class="feature-icon fi-1"><span data-icon="globe"></span></span>
+            <h3>自動巡回 &amp; 専門サイト特定</h3>
+            <p>Web全体・SNS・指定サイトを横断検索。空欄なら AI が一次情報の集まる専門サイトを自動で選定します。</p>
+          </article>
+          <article class="feature glass">
+            <span class="feature-icon fi-2"><span data-icon="cpu"></span></span>
+            <h3>AIによる構造化分析</h3>
+            <p>Gemini がソースを読み込み、サマリー・比較マトリクス・示唆を出典付きで構造化。信頼度もスコアリング。</p>
+          </article>
+          <article class="feature glass">
+            <span class="feature-icon fi-3"><span data-icon="download"></span></span>
+            <h3>ワンクリック出力</h3>
+            <p>Claude用プロンプト、表紙・目次付き商用PDF、Excel比較表、Notion向けMarkdown をすぐに書き出し。</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="footer-version">Research Studio v2.20.1</span><span class="sep">·</span><span>Local Web App</span><span
+        class="sep">·</span><span id="footer-mode">—</span><span class="sep">·</span><a
+        href="https://github.com/yuuki16dev/research-studio-local/issues" target="_blank" rel="noopener"
+        class="footer-link"><span data-icon="github"></span>GitHubでお問い合わせ</a>
+    </footer>
+  </div>
+
+  <!-- ========================================================== AUTH MODAL -->
+  <div class="modal" id="modal-auth" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass auth-modal-card">
+      <header class="modal-head">
+        <h2 id="auth-modal-title"><span data-icon="user"></span><span id="auth-modal-title-text">アカウント認証</span></h2>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="auth-tab-login" type="button">ログイン</button>
+        <button class="auth-tab" id="auth-tab-signup" type="button">無料アカウント作成</button>
+      </div>
+
+      <!-- ログインフォーム -->
+      <form id="auth-form-login" class="auth-form">
+        <div class="form-group">
+          <label for="auth-login-email">メールアドレス</label>
+          <input type="email" id="auth-login-email" class="input" placeholder="name@example.com" required
+            autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="auth-login-password">パスワード</label>
+          <input type="password" id="auth-login-password" class="input" placeholder="••••••••" required
+            autocomplete="current-password" />
+        </div>
+        <div class="auth-error-msg" id="auth-login-error"></div>
+        <button type="submit" class="btn btn-primary-gradient btn-block">ログイン</button>
+      </form>
+
+      <!-- 新規登録フォーム -->
+      <form id="auth-form-signup" class="auth-form" hidden>
+        <div class="auth-perk-banner">
+          <span class="auth-perk-badge">🎁 無料登録特典</span>
+          <p>月3回まで高精度ディープリサーチ＆Excel/PDFエクスポートを無料でお試しいただけます。</p>
+        </div>
+        <div class="form-group">
+          <label for="auth-signup-email">メールアドレス</label>
+          <input type="email" id="auth-signup-email" class="input" placeholder="name@example.com" required
+            autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="auth-signup-password">パスワード（6文字以上）</label>
+          <input type="password" id="auth-signup-password" class="input" placeholder="••••••••" minlength="6" required
+            autocomplete="new-password" />
+        </div>
+        <div class="auth-error-msg" id="auth-signup-error"></div>
+        <button type="submit" class="btn btn-primary-gradient btn-block">無料で新規登録</button>
+      </form>
+
+      <!-- テストアカウント クイックログイン (v2.12.0 / A-2 testUsersEnabled 制御) -->
+      <div class="auth-test-quick-box" id="auth-test-quick-box"
+        style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.08));">
+        <div
+          style="font-size: 11.5px; color: var(--text-2); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <span data-icon="zap" style="color: #f59e0b;"></span><strong>テストアカウント（検証用ワンクリック切替）:</strong>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-ghost btn-sm btn-quick-test-user" data-email="user-a@test.local"
+            data-pass="password123" title="無料枠 (月3回) テストユーザーA">
+            <span>👤 ユーザーA (無料)</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm btn-quick-test-user" data-email="user-b@test.local"
+            data-pass="password123" title="無料枠 (月3回) テストユーザーB">
+            <span>👤 ユーザーB (無料)</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm btn-quick-test-user" data-email="standard@test.local"
+            data-pass="standardpass" title="スタンダード (月30枠) テストユーザー">
+            <span>⭐ スタンダード (30枠)</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm btn-quick-test-user" data-email="admin@test.local"
+            data-pass="adminpassword" title="無制限 管理者">
+            <span>👑 管理者 (無制限)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= ACCOUNT MODAL -->
+  <div class="modal" id="modal-account" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass account-modal-card">
+      <header class="modal-head">
+        <h2 id="account-modal-title"><span data-icon="user"></span>アカウント・利用状況</h2>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+
+      <div class="account-card-body">
+        <div class="account-info-row">
+          <span class="account-label">メールアドレス:</span>
+          <strong id="account-email" class="account-val">—</strong>
+        </div>
+        <div class="account-info-row">
+          <span class="account-label">現在のプラン:</span>
+          <span id="account-plan" class="user-plan-pill plan-free">FREE</span>
+        </div>
+        <div class="account-divider"></div>
+        <div class="account-quota-stats">
+          <div class="account-stat-box">
+            <span class="stat-num" id="account-remaining">3</span>
+            <span class="stat-label">今月の残り枠</span>
+          </div>
+          <div class="account-stat-box">
+            <span class="stat-num" id="account-used">0</span>
+            <span class="stat-label">消化済み回数</span>
+          </div>
+          <div class="account-stat-box">
+            <span class="stat-num" id="account-limit">3</span>
+            <span class="stat-label">月間付与枠</span>
+          </div>
+        </div>
+        <div class="account-info-row account-reset-row">
+          <span class="account-label">次回リセット日時:</span>
+          <span id="account-reset" class="account-val">—</span>
+        </div>
+
+        <!-- プロフィール設定 (v2.13.0) -->
+        <div class="account-divider"></div>
+        <div class="account-profile-section">
+          <div class="account-subheading-wrap">
+            <h3 class="account-subheading"><span data-icon="user"></span>プロフィール設定</h3>
+            <small class="account-subtext-inline">トップバーに名前・アイコンを反映</small>
+          </div>
+          <div class="account-form-grid">
+            <div class="form-group">
+              <label for="profile-display-name" class="form-label-sm">表示名 / ニックネーム</label>
+              <input type="text" class="input input-sm" id="profile-display-name" placeholder="例: 調査役・田中"
+                maxlength="30" />
+            </div>
+            <div class="form-group">
+              <label class="form-label-sm">アバターアイコン</label>
+              <div class="profile-avatar-selector" id="profile-avatar-selector">
+                <button type="button" class="btn-avatar-choice active" data-avatar="👤">👤</button>
+                <button type="button" class="btn-avatar-choice" data-avatar="🧑‍💻">🧑‍💻</button>
+                <button type="button" class="btn-avatar-choice" data-avatar="💼">💼</button>
+                <button type="button" class="btn-avatar-choice" data-avatar="🔬">🔬</button>
+                <button type="button" class="btn-avatar-choice" data-avatar="📊">📊</button>
+                <button type="button" class="btn-avatar-choice" data-avatar="🚀">🚀</button>
+                <button type="button" class="btn-avatar-choice" data-avatar="⚡">⚡</button>
+                <button type="button" class="btn-avatar-choice" data-avatar="✨">✨</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-save-profile" style="margin-top: 4px;">
+            <span data-icon="save"></span><span>プロフィールを保存</span>
+          </button>
+        </div>
+
+        <!-- データ管理・一括バックアップ (v2.13.0) -->
+        <div class="account-divider"></div>
+        <div class="account-backup-section">
+          <div class="account-subheading-wrap">
+            <h3 class="account-subheading"><span data-icon="download"></span>データ保全・一括バックアップ</h3>
+            <small class="account-subtext-inline">作成済みレポートをまとめて保存・復元</small>
+          </div>
+          <div class="account-backup-buttons">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-backup-history" title="全レポートデータを一括JSONダウンロード">
+              <span data-icon="download"></span><span>一括バックアップ (JSON)</span>
+            </button>
+            <label class="btn btn-outline btn-sm btn-restore-label" title="バックアップJSONからレポートを一括復元">
+              <span data-icon="upload"></span><span>バックアップから復元</span>
+              <input type="file" id="input-restore-file" accept=".json,application/json" style="display: none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="account-actions">
+          <button type="button" class="btn btn-primary-gradient btn-block" id="btn-account-switch"
+            style="margin-bottom: 8px;">🔄 アカウントを切り替える</button>
+          <button type="button" class="btn btn-outline btn-block" id="btn-account-logout">ログアウト</button>
+        </div>
+
+        <!-- アカウントモーダル内テストアカウント切替 (v2.17.1) -->
+        <div class="account-test-quick-box" id="account-test-quick-box"
+          style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle, rgba(255,255,255,0.08));">
+          <div
+            style="font-size: 11.5px; color: var(--text-2); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+            <span data-icon="zap" style="color: #f59e0b;"></span><strong>検証用テストアカウント切替:</strong>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-ghost btn-sm btn-quick-test-user" data-email="user-a@test.local"
+              data-pass="password123" title="無料枠 (月3回) テストユーザーA">
+              <span>👤 ユーザーA (無料)</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-quick-test-user" data-email="user-b@test.local"
+              data-pass="password123" title="無料枠 (月3回) テストユーザーB">
+              <span>👤 ユーザーB (無料)</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-quick-test-user" data-email="standard@test.local"
+              data-pass="standardpass" title="スタンダード (月30枠) テストユーザー">
+              <span>⭐ スタンダード (30枠)</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-quick-test-user" data-email="admin@test.local"
+              data-pass="adminpassword" title="無制限 管理者">
+              <span>👑 管理者 (無制限)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================================================== MODALS -->
+  <div class="modal" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass">
+      <header class="modal-head">
+        <h2 id="settings-title"><span data-icon="key"></span>API設定 <small id="settings-version-badge"
+            style="font-size: 11px; opacity: 0.65; font-weight: normal; margin-left: 6px;">v2.20.1</small></h2>
+        <div style="display: flex; gap: 8px; align-items: center; margin-left: auto;">
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-settings-changelog"
+            title="アップデート履歴 &amp; リリースノート"><span data-icon="book-open"></span><span class="label">更新履歴</span></button>
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-open-guide-from-settings"
+            title="APIキー取得ガイド &amp; GitHubお問い合わせ"><span data-icon="help-circle"></span><span
+              class="label">ガイド・問い合わせ</span></button>
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-open-usage-from-settings"
+            title="現在のAPI利用料・クォータを確認"><span data-icon="chart"></span><span class="label">利用状況</span></button>
+          <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+              data-icon="x"></span></button>
+        </div>
+      </header>
+      <form id="settings-form" class="modal-body" autocomplete="off">
+        <div class="setting-block">
+          <div class="setting-title">
+            <strong>Google Gemini</strong><span class="chip-status" id="gemini-status">未設定</span>
+            <a class="ext-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">キーを取得 <span
+                data-icon="external"></span></a>
+          </div>
+
+          <!-- クイック取得ガイドカード -->
+          <div class="api-guide-quick-card">
+            <div class="agq-head">
+              <span class="agq-badge">💡 クレジットカード不要・完全無料（$0）</span>
+              <a class="agq-btn-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">
+                <span>Google AI Studio を開く ↗</span>
+              </a>
+            </div>
+            <div class="agq-desc">Googleアカウントでログインし、青い「<strong>Create API
+                key</strong>」を押してコピーしたキーを下に貼り付けてください（1日1,500回まで完全無料）。</div>
+          </div>
+
+          <!-- クレジットカード登録（従量課金設定）の推奨案内バナー -->
+          <div class="api-guide-quick-card"
+            style="margin-top: 8px; border-left: 3px solid #3b82f6; background: rgba(59, 130, 246, 0.08);">
+            <div class="agq-head">
+              <span class="agq-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">🚀
+                制限を完全撤廃したい方へ（商用最優先サーバー）</span>
+            </div>
+            <div class="agq-desc" style="font-size: 11px; line-height: 1.5; opacity: 0.85;">
+              Google AI Studio
+              で<strong>クレジットカードを登録（Billing有効化）</strong>すると、商用最優先サーバーへ自動昇格し、混雑エラー（503）や回数制限が完全撤廃されます（月間数十万トークンまでは実質無料枠内です）。
+            </div>
+          </div>
+
+          <label class="field-label sm" for="gemini-key">APIキー（複数キーのカンマ/改行区切り対応）</label>
+          <div class="input-group">
+            <input class="input" type="password" id="gemini-key" placeholder="AIza…（複数キーはカンマまたは改行区切りで入力）"
+              spellcheck="false" />
+            <button class="btn btn-ghost btn-icon" type="button" data-toggle-visibility="gemini-key"
+              aria-label="表示切替"><span data-icon="eye"></span></button>
+            <button class="btn btn-ghost btn-sm" type="button" data-clear-key="geminiApiKey">削除</button>
+          </div>
+          <p class="field-hint" style="font-size: 11px; opacity: 0.75; margin-top: 4px; line-height: 1.4;">🔑
+            <strong>無料枠複数キー自動ローテーション:</strong> Google AI Studio でプロジェクトを分けた複数キーをカンマ区切りで入力すると、制限検知時に自動で予備キーへ瞬時切替します。</p>
+          <label class="field-label sm" for="gemini-model">モデル</label>
+          <input class="input" id="gemini-model" list="gemini-models" placeholder="gemini-3.8-flash"
+            spellcheck="false" />
+          <datalist id="gemini-models">
+            <option value="gemini-3.8-flash"></option>
+            <option value="gemini-3.7-flash"></option>
+            <option value="gemini-3.5-flash"></option>
+            <option value="gemini-flash-latest"></option>
+            <option value="gemini-3.1-flash-lite"></option>
+          </datalist>
+          <p class="field-hint" style="font-size: 11px; opacity: 0.75; margin-top: 4px; line-height: 1.4;">💡
+            <strong>無料枠（クレカ未登録）の方へ:</strong> 混雑の少ない <code>gemini-3.7-flash</code> または <code>gemini-flash-latest</code>
+            を指定すると、利用制限・503混雑ゼロで超高速に動作します。</p>
+          <label class="field-label sm" for="gemini-tier" style="margin-top: 10px;">アカウント種別（プランC: 無料枠最適化エンジン）</label>
+          <select class="input" id="gemini-tier" style="height: 38px;">
+            <option value="auto">自動判定（推奨・無料枠を自動判別して最適化）</option>
+            <option value="free">完全無料枠（クレカ未登録・トークン80%圧縮＆混雑回避ON）</option>
+            <option value="tier1">有料枠（Tier 1・クレカ登録済・フルパワーモード）</option>
+          </select>
+          <p class="field-hint" style="font-size: 11px; opacity: 0.75; margin-top: 4px; line-height: 1.4;">🛡️
+            <strong>一般キー（完全無料枠）の方:</strong> 「完全無料枠」を選ぶと、トークン消費を80%圧縮し、Googleサーバーの503過負荷を自動回避して誰でも快適に利用できます。</p>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-title">
+            <strong>Tavily Search</strong><span class="chip-status" id="tavily-status">未設定</span>
+            <a class="ext-link" href="https://app.tavily.com/" target="_blank" rel="noopener">キーを取得 <span
+                data-icon="external"></span></a>
+          </div>
+          <label class="field-label sm" for="tavily-key">APIキー（任意・未設定時は DuckDuckGo）</label>
+          <div class="input-group">
+            <input class="input" type="password" id="tavily-key" placeholder="tvly-…（変更する場合のみ入力）" spellcheck="false" />
+            <button class="btn btn-ghost btn-icon" type="button" data-toggle-visibility="tavily-key"
+              aria-label="表示切替"><span data-icon="eye"></span></button>
+            <button class="btn btn-ghost btn-sm" type="button" data-clear-key="tavilyApiKey">削除</button>
+          </div>
+          <label class="field-label sm" for="search-provider">検索プロバイダ</label>
+          <select class="input" id="search-provider">
+            <option value="auto">自動（Tavilyキーがあれば Tavily）</option>
+            <option value="tavily">Tavily</option>
+            <option value="duckduckgo">DuckDuckGo（無料・キー不要）</option>
+          </select>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-title">
+            <strong>Groq（補欠バックアップLLM）</strong><span class="chip-status" id="groq-status">未設定</span>
+            <a class="ext-link" href="https://console.groq.com/keys" target="_blank" rel="noopener">キーを取得 <span
+                data-icon="external"></span></a>
+          </div>
+
+          <!-- Groq クイックガイドカード -->
+          <div class="api-guide-quick-card"
+            style="border-left: 3px solid #f97316; background: rgba(249, 115, 22, 0.08);">
+            <div class="agq-head">
+              <span class="agq-badge" style="background: rgba(249, 115, 22, 0.2); color: #fb923c;">⚡ クレカ不要・完全無料 ＆
+                秒速数百トークン爆速</span>
+              <a class="agq-btn-link" href="https://console.groq.com/keys" target="_blank" rel="noopener">
+                <span>Groq Console を開く ↗</span>
+              </a>
+            </div>
+            <div class="agq-desc">
+              Googleアカウント等で無料登録し、「<strong>Create API
+                Key</strong>」でコピーしたキー（<code>gsk_...</code>）を貼り付けると、<strong>Gemini無料枠が混雑した際にGroq（Llama 3.3
+                70B）へ自動リレーして瞬時にレポートを完成</strong>させます。
+            </div>
+          </div>
+
+          <label class="field-label sm" for="groq-key">Groq APIキー（任意・補欠用）</label>
+          <div class="input-group">
+            <input class="input" type="password" id="groq-key" placeholder="gsk_…（設定するとGemini混雑時に自動リレー）"
+              spellcheck="false" />
+            <button class="btn btn-ghost btn-icon" type="button" data-toggle-visibility="groq-key"
+              aria-label="表示切替"><span data-icon="eye"></span></button>
+            <button class="btn btn-ghost btn-sm" type="button" data-clear-key="groqApiKey">削除</button>
+          </div>
+          <label class="field-label sm" for="groq-model">Groq モデル</label>
+          <select class="input" id="groq-model" style="height: 38px;">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (高知能・128kコンテキスト・推奨)</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (超軽量・最高速)</option>
+            <option value="mixtral-8x7b-32768">mixtral-8x7b-32768 (MoEアーキテクチャ)</option>
+            <option value="gemma2-9b-it">gemma2-9b-it (Google Gemma 2)</option>
+          </select>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-title"><strong>🏢 ブランド・ホワイトラベル設定（PDF / Excel）</strong></div>
+          <p style="font-size: 11.5px; color: var(--text-3); margin: 0 0 10px;">
+            レポート表紙やPDF・Excelのヘッダー・フッターに表示される組織名や機密区分をカスタマイズできます。</p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div>
+              <label class="field-label sm" for="publisher">発行組織名（社名/屋号）</label>
+              <input class="input" id="publisher" maxlength="60" placeholder="Research Studio" />
+            </div>
+            <div>
+              <label class="field-label sm" for="publisher-author">作成者・担当者名</label>
+              <input class="input" id="publisher-author" maxlength="60" placeholder="例: 戦略リサーチチーム" />
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+            <div>
+              <label class="field-label sm" for="publisher-tagline">レポート種別・タグライン</label>
+              <input class="input" id="publisher-tagline" maxlength="80"
+                placeholder="RESEARCH &amp; INTELLIGENCE REPORT" />
+            </div>
+            <div>
+              <label class="field-label sm" for="publisher-confidentiality">機密区分（透かし・バッジ）</label>
+              <select class="input" id="publisher-confidentiality">
+                <option value="CONFIDENTIAL">CONFIDENTIAL（社外秘）</option>
+                <option value="INTERNAL">INTERNAL ONLY（社内限定）</option>
+                <option value="PUBLIC">PUBLIC（一般公開）</option>
+                <option value="NONE">表示なし</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 8px;">
+            <label class="field-label sm" for="publisher-disclaimer">免責事項（レポート末尾に記載）</label>
+            <input class="input" id="publisher-disclaimer" maxlength="150"
+              placeholder="本レポートはAIによる自動リサーチ集計結果であり、意思決定の参考情報としてご活用ください。" />
+          </div>
+          <div style="margin-top: 8px;">
+            <label class="field-label sm" for="setting-theme-preset">規定のブランドテーマ（PDF / PPTX / Excel）</label>
+            <select class="input" id="setting-theme-preset">
+              <option value="corporate-blue">コーポレート・ネイビー (標準・金融/コンサル)</option>
+              <option value="tech-emerald">テック・エメラルド (テクノロジー/AI/DX)</option>
+              <option value="executive-slate">エグゼクティブ・スレート (役員会/重厚感/法務)</option>
+              <option value="vibrant-violet">ロイヤル・バイオレット (イノベーション/新事業)</option>
+              <option value="warm-amber">アンバー・サンライズ (スタートアップ/活力)</option>
+              <option value="crimson-burgundy">クリムゾン・バーガンディ (プレミアム/伝統)</option>
+              <option value="custom">カスタム（自由指定）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-title"><strong>動作モード</strong></div>
+          <label class="switch-row" for="mode-mock">
+            <span><strong>DEMOモードを強制</strong><small>APIを使わずモックデータで動作（UI確認・デモ用）</small></span>
+            <input type="checkbox" id="mode-mock" class="switch" />
+          </label>
+        </div>
+
+        <div class="test-result" id="test-result" hidden></div>
+
+        <div class="setting-block" style="border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 16px;">
+          <div class="setting-title" style="margin-bottom: 6px;">
+            <strong>システム診断 &amp; エラーログ</strong>
+            <button class="btn btn-ghost btn-sm" type="button" id="btn-view-logs"><span
+                data-icon="file-text"></span>ログを確認</button>
+          </div>
+          <div id="logs-preview" style="display: none; margin-top: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <small style="color: var(--text-3);" id="logs-path-label">data/logs/error.log</small>
+              <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-error-log"><span
+                  data-icon="copy"></span>ログをコピー</button>
+            </div>
+            <textarea class="input" id="logs-textarea" rows="6" readonly
+              style="font-family: var(--mono); font-size: 11px; line-height: 1.5; white-space: pre;"
+              placeholder="エラーログはありません"></textarea>
+          </div>
+        </div>
+
+        <p class="security-note"><span data-icon="shield"></span>APIキーはこのPCの <code>data/settings.json</code>
+          にのみ保存され、ブラウザには返されません。</p>
+      </form>
+      <footer class="modal-foot">
+        <a href="https://github.com/yuuki16dev/research-studio-local/issues" target="_blank" rel="noopener"
+          class="settings-github-link" title="不具合報告・機能要望をGitHubで送信"><span data-icon="github"></span>GitHubでお問い合わせ ↗</a>
+        <div style="margin-left: auto; display: flex; gap: 8px;">
+          <button class="btn btn-ghost" type="button" id="btn-test-api"><span data-icon="zap"></span>接続テスト</button>
+          <button class="btn btn-primary" type="submit" form="settings-form" id="btn-save-settings"><span
+              data-icon="check"></span>保存</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ========================================================= USAGE MODAL -->
+  <div class="modal" id="modal-usage" role="dialog" aria-modal="true" aria-labelledby="usage-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-lg" id="usage-modal-card">
+      <header class="modal-head">
+        <h2 id="usage-title"><span data-icon="chart"></span>API利用状況・クォータ・更新時期</h2>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-refresh-usage" title="利用状況を再取得"><span
+              data-icon="refresh"></span>更新</button>
+          <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+              data-icon="x"></span></button>
+        </div>
+      </header>
+      <div class="modal-body usage-body" id="usage-body">
+        <div style="padding: 24px; text-align: center; color: var(--text-2);">利用状況を取得中…</div>
+      </div>
+      <footer class="modal-foot">
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-open-settings-from-usage"><span
+            data-icon="key"></span>API設定を開く</button>
+        <button class="btn btn-primary btn-sm" type="button" data-close>閉じる</button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-mobile" role="dialog" aria-modal="true" aria-labelledby="mobile-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-sm">
+      <header class="modal-head">
+        <h2 id="mobile-title"><span data-icon="smartphone"></span>スマホで開く</h2>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+      <div class="modal-body mobile-body">
+        <p class="muted">同じWi-Fiに接続したスマホのカメラで読み取ってください。</p>
+        <div class="qr-frame"><img id="qr-img" alt="接続用QRコード" width="220" height="220" /></div>
+        <div class="url-row">
+          <code id="mobile-url">—</code>
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-copy-url"><span
+              data-icon="copy"></span>コピー</button>
+        </div>
+        <div class="ip-list" id="ip-list"></div>
+        <p class="field-hint"><span data-icon="info"></span>開けない場合は Windows ファイアウォールで Node.js のプライベートネットワーク通信を許可してください。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer" id="drawer-history" role="dialog" aria-modal="true" aria-labelledby="history-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <aside class="drawer-panel glass">
+      <header class="drawer-head">
+        <div class="dh-title">
+          <h2 id="history-title"><span data-icon="history"></span>リサーチ履歴</h2>
+          <span class="count-badge" id="drawer-history-count">0件</span>
+        </div>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+      <div class="drawer-toolbar">
+        <div class="dsearch-wrap">
+          <span data-icon="search"></span>
+          <input type="search" class="input input-sm" id="history-filter" placeholder="タイトルやテーマで履歴を検索…" />
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-cross-drawer" title="複数レポートを選択して統合">
+          <span data-icon="sparkles"></span><span class="label">クロス統合</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-history-sort" title="並び替え切替">
+          <span data-icon="sort"></span><span id="history-sort-label">新しい順</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-history-backup-quick" title="全レポートを一括バックアップ (JSON)">
+          <span data-icon="download"></span><span class="label">一括保存</span>
+        </button>
+      </div>
+      <div class="drawer-tag-filter-bar" id="drawer-tag-filter-bar">
+        <button type="button" class="drawer-tag-chip active" data-tag="all">すべて</button>
+        <button type="button" class="drawer-tag-chip" data-tag="pinned">⭐ ピン留め</button>
+        <button type="button" class="drawer-tag-chip" data-tag="ビジネス・戦略">🏢 ビジネス</button>
+        <button type="button" class="drawer-tag-chip" data-tag="技術調査">💻 技術</button>
+        <button type="button" class="drawer-tag-chip" data-tag="意思決定">📊 意思決定</button>
+        <button type="button" class="drawer-tag-chip" data-tag="リスク・課題">⚠️ リスク</button>
+        <button type="button" class="drawer-tag-chip" data-tag="クロス統合">🔄 統合・差分</button>
+      </div>
+      <div class="drawer-body" id="drawer-history-body">
+        <ul class="history-list" id="history-list"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =================================================== DEEP DIVE DRAWER (SPLIT-VIEW CAPABLE) -->
+  <div class="drawer drawer-deepdive-split" id="drawer-deepdive" role="dialog" aria-modal="false"
+    aria-labelledby="deepdive-title" hidden>
+    <div class="modal-backdrop dd-backdrop" data-close></div>
+    <aside class="drawer-panel glass drawer-deepdive-panel" id="deepdive-panel">
+      <header class="drawer-head">
+        <div class="dh-title">
+          <div class="dd-title-row">
+            <h2 id="deepdive-title"><span data-icon="sparkles"></span>深掘りアシスタント</h2>
+            <span class="dd-split-badge" id="dd-split-badge" title="レポート本文を見ながら同時に会話・調査できます">
+              <span class="pulse-orb" style="width: 6px; height: 6px;"></span>Side-by-Side
+            </span>
+          </div>
+          <small class="dd-theme-mini" id="dd-theme-title">—</small>
+        </div>
+        <div class="drawer-head-actions">
+          <button class="btn btn-ghost btn-icon btn-dd-expand" id="btn-toggle-dd-expand" type="button"
+            title="パネル幅を広げる/標準に戻す" aria-label="幅切り替え">
+            <span data-icon="sidebar"></span>
+          </button>
+          <button class="btn btn-ghost btn-sm btn-dd-close" id="btn-close-deepdive" type="button" data-close
+            aria-label="閉じる" title="深掘りパネルを閉じる（Esc）">
+            <span data-icon="x"></span><span>閉じる</span>
+          </button>
+        </div>
+      </header>
+      <div class="deepdive-body" id="deepdive-body">
+        <div class="deepdive-intro">
+          <p><span data-icon="zap"></span><strong>ピンポイント高速調査
+              (約5〜8秒)</strong><br>レポートを閲覧しながら気になった点や疑問を入力してください。左側の文章をドラッグ選択して「引用質問」も可能です。</p>
+          <div class="dd-chips">
+            <button type="button" class="dd-chip" data-dd-query="具体的な料金プランや導入費用は？">💰 料金プラン・費用</button>
+            <button type="button" class="dd-chip" data-dd-query="競合サービスとの決定的な違い・比較は？">⚔️ 競合との違い</button>
+            <button type="button" class="dd-chip" data-dd-query="導入時の注意点・デメリット・リスクは？">⚠️ デメリット・リスク</button>
+            <button type="button" class="dd-chip" data-dd-query="今後のロードマップや2026年の最新動向は？">🚀 今後の動向</button>
+          </div>
+        </div>
+        <div class="deepdive-messages" id="deepdive-messages"></div>
+      </div>
+      <footer class="deepdive-footer">
+        <!-- 引用テキストプレビュー枠 -->
+        <div class="dd-quote-preview" id="dd-quote-preview" hidden>
+          <div class="dd-qp-head">
+            <span class="dd-qp-label"><span data-icon="sparkles"></span>レポートからの引用箇所</span>
+            <button type="button" class="btn-clear-quote" id="btn-clear-quote" title="引用を解除">
+              <span data-icon="x"></span>
+            </button>
+          </div>
+          <blockquote class="dd-qp-text" id="dd-qp-text"></blockquote>
+        </div>
+
+        <form id="form-deepdive" class="dd-input-form" autocomplete="off">
+          <input type="text" class="input dd-input" id="input-deepdive" placeholder="例: 〇〇サービスの料金体系をもっと詳しく…"
+            maxlength="200" required />
+          <button type="submit" class="btn btn-primary btn-sm btn-dd-submit" id="btn-submit-deepdive">
+            <span data-icon="zap"></span><span>質問</span>
+          </button>
+        </form>
+
+        <div class="dd-footer-actions">
+          <span class="dd-hint-text"><span data-icon="info"></span>Escキーでも閉じられます</span>
+          <button type="button" class="btn btn-ghost btn-sm btn-dd-close-foot" id="btn-close-deepdive-bottom" data-close
+            title="深掘りパネルを閉じる">
+            <span data-icon="x"></span><span>閉じる</span>
+          </button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+
+  <!-- =================================================== EVIDENCE INSPECTOR DRAWER -->
+  <div class="drawer" id="drawer-evidence" role="dialog" aria-modal="false" aria-labelledby="evidence-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <aside class="drawer-panel glass drawer-evidence-panel" id="evidence-panel">
+      <header class="drawer-head">
+        <div class="dh-title">
+          <div class="evi-title-row">
+            <h2 id="evidence-title"><span data-icon="shield"></span>一次情報エビデンス照合</h2>
+            <span class="evi-source-badge" id="evi-badge-id">[1]</span>
+          </div>
+          <small class="evi-domain-sub" id="evi-domain-text">—</small>
+        </div>
+        <div class="drawer-head-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-close-evidence" type="button" data-close aria-label="閉じる"
+            title="エビデンス照合を閉じる（Esc）">
+            <span data-icon="x"></span><span>閉じる</span>
+          </button>
+        </div>
+      </header>
+      <div class="evidence-body" id="evidence-body">
+        <!-- 信頼性スコア ＆ ドメイン種別 -->
+        <div class="evi-score-card">
+          <div class="evi-score-main">
+            <div class="evi-score-val" id="evi-score-val">95</div>
+            <div class="evi-score-info">
+              <span class="evi-score-label">客観的ソース信頼度</span>
+              <div class="evi-score-status" id="evi-score-status">高信頼・一次情報ソース</div>
+            </div>
+          </div>
+          <div class="evi-score-bar-wrap">
+            <div class="evi-score-bar-fill" id="evi-score-bar-fill" style="width: 95%;"></div>
+          </div>
+        </div>
+
+        <!-- 一次情報ソース詳細 -->
+        <div class="evi-section">
+          <div class="evi-sec-label"><span data-icon="file-text"></span>参照タイトル &amp; 発信元</div>
+          <div class="evi-source-title" id="evi-source-title">—</div>
+          <div class="evi-meta-tags" id="evi-meta-tags"></div>
+        </div>
+
+        <!-- 根拠となった抜粋テキスト（Snippet / Quote） -->
+        <div class="evi-section">
+          <div class="evi-sec-label"><span data-icon="check-circle"></span>AIが根拠とした一次情報抜粋（ファクト）</div>
+          <blockquote class="evi-snippet" id="evi-snippet-text">—</blockquote>
+        </div>
+
+        <!-- 直リンクボタン -->
+        <div class="evi-action-row">
+          <a class="btn btn-primary-gradient btn-block" id="evi-open-url" href="#" target="_blank"
+            rel="noopener noreferrer">
+            <span data-icon="external-link"></span><span>発信元の一次情報Webサイトを開く ↗</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =================================================== PDF PREVIEW MODAL -->
+  <div class="modal" id="modal-pdf-preview" role="dialog" aria-modal="true" aria-labelledby="pdf-preview-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-xl" id="pdf-preview-card">
+      <header class="modal-head">
+        <h2 id="pdf-preview-title" style="white-space: nowrap; flex-shrink: 0;"><span
+            data-icon="file-text"></span>商用レポートPDF プレビュー</h2>
+        <div class="modal-head-tools">
+          <div class="pdf-template-switcher" style="display: flex; align-items: center; gap: 6px;">
+            <select class="select select-sm" id="pdf-template-select"
+              style="min-width: 195px; height: 32px; font-size: 12px; font-weight: 600; padding: 2px 8px;"
+              title="PDF出力テンプレートを切り替え">
+              <option value="slide-deck">🖥️ A4横スライド型（役員プレゼン）</option>
+              <option value="decision-brief">📑 A4縦意思決定ペーパー型（稟議決裁）</option>
+              <option value="research-report">📘 A4縦調査白書型（詳細レポート）</option>
+            </select>
+            <span id="pdf-template-ai-badge" class="badge"
+              style="font-size: 11px; padding: 2px 7px; border-radius: 9999px; background: rgba(6,182,212,0.12); color: #0891b2; font-weight: 700; white-space: nowrap;"
+              title="AIが調査内容から自動推奨した最適テンプレート">✨ AI推奨</span>
+          </div>
+          <div class="zoom-controls">
+            <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btn-zoom-out" title="縮小"><span
+                data-icon="minus">-</span></button>
+            <span id="zoom-level-text">100%</span>
+            <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btn-zoom-in" title="拡大"><span
+                data-icon="plus">+</span></button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-zoom-fit" title="幅に合わせる">フィット</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" id="btn-slide-toggle-edit" title="文章や数値を直接クリックして手直し"><span
+              data-icon="edit-3"></span><span id="btn-slide-toggle-edit-label">直接編集</span></button>
+          <button class="btn btn-secondary btn-sm" type="button" id="btn-export-pptx"
+            title="編集可能なPowerPoint形式 (.pptx) でダウンロード"><span data-icon="layers"></span>PowerPoint (.pptx)</button>
+          <button class="btn btn-primary btn-sm" type="button" id="btn-pdf-print-confirm"><span
+              data-icon="download"></span>PDFをダウンロード</button>
+          <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+              data-icon="x"></span></button>
+        </div>
+      </header>
+      <div class="modal-body pdf-preview-body" id="pdf-preview-body">
+        <div class="pdf-stage" id="pdf-stage">
+          <div class="pdf-stage-inner" id="pdf-stage-inner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================== COMPARE MODAL -->
+  <div class="modal" id="modal-compare" role="dialog" aria-modal="true" aria-labelledby="compare-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-xl" id="compare-modal-card">
+      <header class="modal-head">
+        <h2 id="compare-title"><span data-icon="chart"></span>レポート比較（A / B 分析）</h2>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+      <div class="compare-selector-bar">
+        <div class="cs-col">
+          <label for="compare-sel-a"><span class="badge badge-a">レポート A</span></label>
+          <select class="select" id="compare-sel-a"></select>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon" id="btn-compare-swap" title="AとBを入れ替え"
+          aria-label="AとBを入れ替え"><span data-icon="refresh"></span></button>
+        <div class="cs-col">
+          <label for="compare-sel-b"><span class="badge badge-b">レポート B</span></label>
+          <select class="select" id="compare-sel-b"></select>
+        </div>
+      </div>
+      <div class="modal-body compare-body" id="compare-body">
+        <div id="compare-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ PROMPT TEMPLATES MODAL -->
+  <div class="modal" id="modal-prompt-templates" role="dialog" aria-modal="true"
+    aria-labelledby="prompt-templates-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-lg">
+      <header class="modal-head">
+        <h2 id="prompt-templates-title"><span data-icon="sparkles"></span>Claude / GPT プロンプトテンプレート</h2>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+      <div class="modal-body prompt-template-body">
+        <div class="field">
+          <label class="field-label" for="preset-template-select">プリセットテンプレートを選択</label>
+          <select class="select" id="preset-template-select">
+            <option value="consultant">戦略コンサルタントの提案書ドラフト</option>
+            <option value="tech_blog">エンジニア向け技術解説ブログ (Qiita/Zenn風)</option>
+            <option value="exec_brief">経営層向け1分エグゼクティブブリーフ</option>
+            <option value="youtube">YouTube・動画解説スクリプト</option>
+            <option value="custom">独自のカスタム定義</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="custom-template-text">プロンプトテンプレート本文</label>
+          <textarea class="input template-textarea" id="custom-template-text" rows="12"></textarea>
+        </div>
+        <div class="template-placeholders">
+          <span class="muted">利用可能な差し込みタグ:</span>
+          <code>{theme}</code> <code>{title}</code> <code>{subtitle}</code> <code>{period}</code> <code>{summary}</code>
+          <code>{keyPoints}</code> <code>{metrics}</code> <code>{table}</code> <code>{sections}</code>
+          <code>{insights}</code> <code>{sources}</code>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <button class="btn btn-ghost" type="button" id="btn-reset-prompt-template">初期値に戻す</button>
+        <button class="btn btn-primary" type="button" id="btn-save-prompt-template"><span
+            data-icon="check"></span>保存して適用</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================== MODAL: API GUIDE & GITHUB SUPPORT -->
+  <div class="modal" id="modal-api-guide" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-lg">
+      <header class="modal-head">
+        <h2 class="modal-title" id="guide-modal-title"><span data-icon="help-circle"></span>APIキー取得ガイド ＆ お問い合わせ</h2>
+        <button class="icon-btn" data-close type="button" aria-label="閉じる"><span data-icon="x"></span></button>
+      </header>
+      <div class="modal-body guide-modal-body">
+        <!-- 開発者GitHub問い合わせカード -->
+        <div class="guide-github-card">
+          <div class="ggc-icon"><span data-icon="github"></span></div>
+          <div class="ggc-main">
+            <h3>開発者（yuuki16dev）へのお問い合わせ</h3>
+            <p>使い方のご質問、不具合のご報告、新機能のご要望は GitHub Issues よりお気軽にお寄せください。開発者が直接確認・対応いたします。</p>
+          </div>
+          <div class="ggc-action" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a href="https://github.com/yuuki16dev/research-studio-local/issues" target="_blank" rel="noopener"
+              class="btn btn-primary btn-sm">
+              <span data-icon="github"></span><span>GitHubで問い合わせる ↗</span>
+            </a>
+            <button type="button" class="btn btn-ghost btn-sm" id="guide-open-changelog">
+              <span data-icon="book-open"></span><span>アップデート履歴を見る</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Gemini API 3分取得ガイド -->
+        <div class="guide-section">
+          <div class="guide-section-head">
+            <div class="gsh-title">
+              <span class="gsh-num">1</span>
+              <div>
+                <h4>【必須】Google Gemini API キーの無料取得手順</h4>
+                <p>クレジットカード登録不要・完全無料（1日1,500回まで$0）で誰でも3分で取得できます。</p>
+              </div>
+            </div>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener"
+              class="btn btn-secondary btn-sm">
+              <span data-icon="external"></span><span>Google AI Studio を開く ↗</span>
+            </a>
+          </div>
+
+          <div class="guide-steps-grid">
+            <div class="guide-step-card">
+              <div class="gsc-num">Step 1</div>
+              <strong>公式サイトにアクセス</strong>
+              <p><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a>
+                を開き、お持ちのGoogleアカウント（Gmail等）でログインします。</p>
+            </div>
+            <div class="guide-step-card">
+              <div class="gsc-num">Step 2</div>
+              <strong>APIキーを発行してコピー</strong>
+              <p>画面の青い「<strong>Create API key</strong>」を押し、「Create in new project」を選んで生成されたキーをコピーします。</p>
+            </div>
+            <div class="guide-step-card">
+              <div class="gsc-num">Step 3</div>
+              <strong>アプリに貼り付けて保存</strong>
+              <p>本アプリの「⚙️ 設定」➔「Gemini APIキー」に貼り付け、「接続テスト」➔「保存」を押せば完了です！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- オプション Tavily キー -->
+        <div class="guide-section">
+          <div class="guide-section-head">
+            <div class="gsh-title">
+              <span class="gsh-num">2</span>
+              <div>
+                <h4>【任意】Tavily Search API キー（Web深層検索の強化）</h4>
+                <p>※本アプリはキー不要の DuckDuckGo を内蔵しているため、<strong>未設定でも全機能が動作します</strong>。</p>
+              </div>
+            </div>
+            <a href="https://tavily.com/" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+              <span data-icon="external"></span><span>Tavily 公式 ↗</span>
+            </a>
+          </div>
+          <p class="guide-note">より大量のWebサイトや最新ニュースを高速・高精度に巡回させたい場合のみ、<a href="https://tavily.com/" target="_blank"
+              rel="noopener">Tavily公式サイト</a> で無料登録（月1,000回無料）してキーを設定してください。</p>
+        </div>
+
+        <!-- オプション Groq キー -->
+        <div class="guide-section">
+          <div class="guide-section-head">
+            <div class="gsh-title">
+              <span class="gsh-num">3</span>
+              <div>
+                <h4>【任意・超おすすめ】Groq API キー（Gemini混雑時の爆速補欠バックアップ）</h4>
+                <p>クレジットカード登録不要・完全無料で誰でも2分で取得できます（秒速数百トークンの爆速LPU）。</p>
+              </div>
+            </div>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+              <span data-icon="external"></span><span>Groq Console を開く ↗</span>
+            </a>
+          </div>
+
+          <div class="guide-steps-grid">
+            <div class="guide-step-card">
+              <div class="gsc-num">Step 1</div>
+              <strong>公式サイトにアクセス</strong>
+              <p><a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console</a>
+                を開き、Googleアカウント等で無料登録（サインアップ）します。</p>
+            </div>
+            <div class="guide-step-card">
+              <div class="gsc-num">Step 2</div>
+              <strong>APIキーを発行してコピー</strong>
+              <p>左メニューの「API Keys」から「<strong>Create API Key</strong>」をクリックし、生成されたキー（<code>gsk_...</code>）をコピーします。</p>
+            </div>
+            <div class="guide-step-card">
+              <div class="gsc-num">Step 3</div>
+              <strong>アプリに貼り付けて保存</strong>
+              <p>本アプリの「⚙️ 設定」➔「Groq APIキー」に貼り付けて保存します。Google無料枠が混雑した際、自動でGroqへリレーして一瞬でレポートを完成させます。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- よくある質問 Q&A -->
+        <div class="guide-section">
+          <h4>💡 よくある質問 ＆ トラブルシューティング</h4>
+          <div class="qa-grid">
+            <div class="qa-item">
+              <strong>Q. お金が勝手に請求される心配はありませんか？</strong>
+              <p>初期状態ではクレジットカード登録不要の完全無料枠で動作するため、勝手に請求されることは100%ありません。無料枠上限に達した場合は一時停止するだけです。</p>
+            </div>
+            <div class="qa-item">
+              <strong>Q. クレジットカードを登録（従量課金設定）するメリットは何ですか？</strong>
+              <p>Google AI Studio でクレジットカードを登録（Billing有効化）すると、Google の商用最優先専用サーバー（Paid
+                Tier）に自動昇格し、<strong>混雑エラー（503）や回数制限（15
+                  RPM）が完全撤廃</strong>されます。月間数十万トークンまでは無料枠が適用されるため、個人・小規模利用であれば実質0円のまま極めて快適・無制限に動作します。</p>
+            </div>
+            <div class="qa-item">
+              <strong>Q. クレジットカード未登録（完全無料）のまま快適に使うコツは？</strong>
+              <p>①設定の「モデル」を混雑の少ない <code>gemini-3.7-flash</code> や <code>gemini-flash-latest</code> に指定する、②Google AI
+                Studio でプロジェクトを分けた複数キーを発行し、設定でカンマ区切りで入力して自動ローテーションを活用する、の2点で無料のまま快適にご利用いただけます。</p>
+            </div>
+            <div class="qa-item">
+              <strong>Q. 「APIキーが無効です」とエラーが出ます</strong>
+              <p>キーの前後に余分なスペースが入っていないかご確認ください。キーは通常 <code>AIzaSy</code> から始まります。また、個人のGoogleアカウントでお試しください。</p>
+            </div>
+            <div class="qa-item">
+              <strong>Q. アプリをアップデートしたら設定は消えますか？</strong>
+              <p>消えません。設定や履歴は Windows の共通データ領域（<code>%APPDATA%\ResearchStudio\</code>）に安全に保管されるため、自動で引き継がれます。</p>
+            </div>
+            <div class="qa-item">
+              <strong>Q. PDFをもとにパワポを作ると図が崩れたり画面を超えてしまうときは？</strong>
+              <p>PDF（A4縦横比）とPowerPoint（16:9比率）の縦横比の違いやベクター分解が原因です。本アプリ右上の「書き出しハブ」またはプレビュー上部の「PowerPoint
+                (.pptx)」ボタンから、<strong>PDFを経由せず直接PPTXをダウンロード</strong>してください。16:9比率での安全描画領域（Bounding
+                Box）クランプと文字・表の自動縮小が自動適用されます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <a href="https://github.com/yuuki16dev/research-studio-local" target="_blank" rel="noopener"
+          class="btn btn-ghost btn-sm">
+          <span data-icon="github"></span><span>GitHubリポジトリ</span>
+        </a>
+        <button class="btn btn-primary btn-sm" type="button" data-close>閉じる</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================== MODAL: SHUTDOWN CONFIRM -->
+  <div class="modal" id="modal-shutdown" role="dialog" aria-modal="true" aria-labelledby="shutdown-modal-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-sm">
+      <header class="modal-head">
+        <h2 class="modal-title" id="shutdown-modal-title"><span data-icon="power"></span>アプリの終了</h2>
+        <button class="icon-btn" data-close type="button" aria-label="閉じる"><span data-icon="x"></span></button>
+      </header>
+      <div class="modal-body shutdown-body" id="shutdown-body">
+        <div id="shutdown-normal-view">
+          <p class="shutdown-lead"><strong>Research Studio を終了しますか？</strong></p>
+          <p class="muted shutdown-desc">バックエンドサーバーと起動ウィンドウを停止します。<br>保存されたリサーチ履歴や設定は次回起動時にも引き継がれます。</p>
+        </div>
+        <div id="shutdown-busy-warning" class="shutdown-busy-box" hidden>
+          <div class="busy-alert-badge">
+            <span data-icon="alert"></span>
+            <strong>リサーチ実行中ガード</strong>
+          </div>
+          <p class="busy-alert-title">現在、AIによるリサーチ（調査分析）を実行中です！</p>
+          <p class="busy-alert-desc">今アプリを終了すると、現在取得・生成中のリサーチデータが中断され失われます。本当に終了しますか？</p>
+        </div>
+      </div>
+      <footer class="modal-foot shutdown-foot">
+        <button class="btn btn-ghost" type="button" data-close id="btn-shutdown-cancel">キャンセル</button>
+        <button class="btn btn-danger" type="button" id="btn-shutdown-confirm"><span data-icon="power"></span><span
+            id="shutdown-btn-label">終了する</span></button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================== MODAL: CHANGELOG & RELEASE NOTES -->
+  <div class="modal" id="modal-changelog" role="dialog" aria-modal="true" aria-labelledby="changelog-modal-title"
+    hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-lg" id="changelog-modal-card">
+      <header class="modal-head">
+        <div class="modal-head-title-group" style="display: flex; align-items: center; gap: 8px;">
+          <h2 class="modal-title" id="changelog-modal-title"><span data-icon="book-open"></span>アップデート履歴 ＆ リリースノート</h2>
+          <span class="chip-status" id="cl-total-count" style="font-size: 11px;">CHANGELOG</span>
+        </div>
+        <div class="modal-head-tools" style="display: flex; gap: 8px; align-items: center; margin-left: auto;">
+          <a href="https://github.com/yuuki16dev/research-studio-local/releases" target="_blank" rel="noopener"
+            class="btn btn-ghost btn-sm" title="GitHub Releases を開く">
+            <span data-icon="github"></span><span class="label">Releases ↗</span>
+          </a>
+          <button class="icon-btn" data-close type="button" aria-label="閉じる"><span data-icon="x"></span></button>
+        </div>
+      </header>
+      <div class="modal-toolbar changelog-toolbar"
+        style="padding: 10px 16px; border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.08));">
+        <div class="changelog-search-wrap" style="position: relative; width: 100%;">
+          <input type="text" id="changelog-search-input" class="search-input"
+            placeholder="キーワードで更新内容を検索（例: PDF、Excel、ピン、API...）" autocomplete="off"
+            style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.25); color: inherit;" />
+        </div>
+      </div>
+      <div class="modal-body changelog-body" id="changelog-body"
+        style="max-height: 65vh; overflow-y: auto; padding: 16px;">
+        <div class="changelog-timeline" id="changelog-timeline">
+          <!-- JSでレンダリング -->
+        </div>
+      </div>
+      <footer class="modal-foot" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="changelog-foot-meta" style="font-size: 11px; opacity: 0.65;">
+          <span>※ 本アプリは Semantic Versioning 2.0.0 に準拠して開発されています。</span>
+        </div>
+        <button class="btn btn-ghost" data-close type="button">閉じる</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================== PRESENTATION STUDIO MODAL -->
+  <div class="modal" id="modal-presentation" role="dialog" aria-modal="true" aria-labelledby="presentation-modal-title"
+    hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-lg" id="presentation-modal-card">
+      <header class="modal-head">
+        <div class="modal-head-title-group" style="display: flex; align-items: center; gap: 8px;">
+          <h2 class="modal-title" id="presentation-modal-title"><span data-icon="monitor"></span>AIプレゼン・スライド生成スタジオ</h2>
+          <span class="chip-status" style="font-size: 11px;">NEW v1.9.0</span>
+        </div>
+        <button class="icon-btn" data-close type="button" aria-label="閉じる"><span data-icon="x"></span></button>
+      </header>
+
+      <div class="modal-body" style="padding: 20px; display: flex; flex-direction: column; gap: 18px;">
+        <!-- 企画書・資料入力エリア（テキスト貼り付け ＆ ファイル読み込み対応） -->
+        <div class="setting-block" style="margin-bottom: 0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <label class="field-label sm" for="pres-document-input" style="margin: 0; font-weight: 700;">
+              <span data-icon="file-text"></span> 企画書・ドキュメント・ファイルの入力
+            </label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-pres-browse-file"
+                data-local-only="attachment" style="font-size: 11.5px;">
+                <span data-icon="upload-cloud"></span> ファイルを選択
+              </button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-pres-import-report" title="直近のリサーチ結果を自動で読み込む"
+                style="font-size: 11.5px;">
+                <span data-icon="sparkles"></span> 直近レポート引用
+              </button>
+            </div>
+          </div>
+
+          <!-- 非表示のファイルインプット -->
+          <input type="file" id="pres-file-input" multiple accept=".txt,.md,.markdown,.json,.csv,.xlsx,.xls,.pdf"
+            style="display: none;" />
+
+          <!-- ドラッグ＆ドロップエリア (D-4: クラウド版では非表示) -->
+          <div class="pres-dropzone" id="pres-file-dropzone" data-local-only="attachment">
+            <div class="pres-dropzone-inner">
+              <span class="pres-dropzone-icon" data-icon="upload-cloud"></span>
+              <div class="pres-dropzone-text">
+                <strong>企画書や資料ファイルをここにドラッグ＆ドロップ</strong>
+                <span>または「ファイルを選択」をクリック（.txt, .md, .xlsx, .pdf など対応）</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 添付ファイル一覧バッジ表示領域 -->
+          <div class="pres-attached-files" id="pres-attached-files" data-local-only="attachment" style="display: none;"></div>
+
+          <textarea id="pres-document-input" class="textarea" rows="5"
+            placeholder="企画書、設計書、議事録、新機能の仕様メモなどを貼り付け、またはファイルをドロップしてください…（ファイルの内容がここに自動展開されます）"
+            style="width: 100%; resize: vertical; min-height: 110px;"></textarea>
+        </div>
+
+        <!-- 発表対象（オーディエンス）の指定 -->
+        <div class="setting-block" style="margin-bottom: 0;">
+          <label class="field-label sm" style="font-weight: 700; margin-bottom: 6px;">
+            <span data-icon="users"></span> 誰に向けて発表しますか？（発表対象・オーディエンス）
+          </label>
+          <div class="pres-audience-chips" id="pres-audience-chips"
+            style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <button type="button" class="chip chip-selectable active" data-audience="開発チーム・エンジニア">👨‍💻
+              開発チーム・エンジニア</button>
+            <button type="button" class="chip chip-selectable" data-audience="経営陣・役員">👔 経営陣・役員</button>
+            <button type="button" class="chip chip-selectable" data-audience="ビジネス・営業部門">💼 ビジネス・営業部門</button>
+            <button type="button" class="chip chip-selectable" data-audience="クライアント・外部ステークホルダー">🤝 クライアント・外部</button>
+            <button type="button" class="chip chip-selectable" data-audience="custom">✍️ 自由入力</button>
+          </div>
+          <div id="pres-audience-custom-wrap" hidden>
+            <input type="text" id="pres-audience-custom-input" class="input"
+              placeholder="例: 社内新人研修向け、ハッカソン審査員向け、提携先企業など" />
+          </div>
+        </div>
+
+        <!-- 発表の目的・達成したいゴール（任意） -->
+        <div class="setting-block" style="margin-bottom: 0;">
+          <label class="field-label sm" for="pres-goal-input" style="font-weight: 700; margin-bottom: 6px;">
+            <span data-icon="target"></span> 発表の目的・ゴール（任意）
+          </label>
+          <input type="text" id="pres-goal-input" class="input"
+            placeholder="例: 新アーキテクチャ採用の合意を取りたい / 開発進捗と今後の計画を共有したい" />
+        </div>
+
+        <!-- 生成アクションエリア（2大ボタン） -->
+        <div class="pres-action-grid"
+          style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px;">
+          <div class="pres-action-card glass"
+            style="padding: 16px; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255,255,255,0.12);">
+            <div>
+              <div
+                style="font-size: 14px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                <span data-icon="copy"></span> Claude / ChatGPT 用プロンプト
+              </div>
+              <p style="font-size: 12px; opacity: 0.75; line-height: 1.5; margin: 0 0 12px;">
+                対象者に最適化された超高精度のスライド作成指示書を瞬時に構築し、クリップボードにコピーします。</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-block" id="btn-pres-generate-prompt">
+              <span data-icon="copy"></span> プロンプトを生成・コピー
+            </button>
+          </div>
+
+          <div class="pres-action-card glass"
+            style="padding: 16px; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(37, 99, 235, 0.4); background: rgba(37, 99, 235, 0.08);">
+            <div>
+              <div
+                style="font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--accent-light, #60a5fa); display: flex; align-items: center; gap: 6px;">
+                <span data-icon="sparkles"></span> AIスライド即時生成（直接スライド化）
+              </div>
+              <p style="font-size: 12px; opacity: 0.75; line-height: 1.5; margin: 0 0 12px;">Gemini
+                が資料を解析して商用スライドを直接構築。その場でプレビュー＆PDF / PowerPoint (.pptx) で直接書き出せます（図崩れ防止フィット適用）。</p>
+            </div>
+            <button type="button" class="btn btn-primary-gradient btn-block" id="btn-pres-generate-slides">
+              <span data-icon="monitor"></span> 🚀 AIスライドを生成する
+            </button>
+          </div>
+        </div>
+
+        <!-- 進行状況インジケーター（スライド生成中） -->
+        <div id="pres-loading-indicator"
+          style="display: none; padding: 16px; background: rgba(0,0,0,0.3); border-radius: 8px; text-align: center;">
+          <div class="rs-spinner-sm" style="width: 24px; height: 24px; border-width: 3px; margin: 0 auto 10px; display: block;"></div>
+          <div style="font-weight: 600; font-size: 13px;" id="pres-loading-text">Gemini が企画書を解析し、発表対象向けA4横スライドを自動構成中…
+          </div>
+          <div style="font-size: 11px; opacity: 0.65; margin-top: 4px;">通常 10〜20秒で高品質スライドが完成します</div>
+        </div>
+      </div>
+
+      <footer class="modal-foot" style="display: flex; justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close type="button">閉じる</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================================================= EXPORT HUB MODAL -->
+  <div class="modal" id="modal-export-hub" role="dialog" aria-modal="true" aria-labelledby="export-hub-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card modal-lg glass">
+      <header class="modal-head">
+        <h2 id="export-hub-title"><span data-icon="download"></span>レポート書き出しハブ</h2>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+      <div class="modal-body">
+        <p class="export-hub-intro">提出先や用途に応じて最適なフォーマットを選択してワンクリックで書き出せます。</p>
+        <div class="export-hub-grid">
+          <!-- 1. A4縦ペーパー型PDF -->
+          <div class="export-hub-card" id="eh-card-pdf-portrait">
+            <div class="eh-card-badge">役員提出・稟議</div>
+            <div class="eh-card-icon">📄</div>
+            <h3>A4縦 意思決定ペーパー (PDF)</h3>
+            <p>1枚目で結論・推奨案・主要KPIを総括し、2〜3枚目で詳細を深掘りする公式報告書。</p>
+            <div class="eh-card-meta"><span>A4縦</span><span>3ページ</span><span>高密度印刷対応</span></div>
+            <button type="button" class="btn btn-primary btn-block" id="btn-eh-pdf-portrait">
+              <span data-icon="file-text"></span>この形式で書き出し
+            </button>
+          </div>
+
+          <!-- 2. A4横スライド型PDF -->
+          <div class="export-hub-card" id="eh-card-pdf-landscape">
+            <div class="eh-card-badge">勉強会・プレゼン</div>
+            <div class="eh-card-icon">🖥️</div>
+            <h3>A4横 ビジュアルスライド (PDF)</h3>
+            <p>1スライド1メッセージの視覚的構成。大画面プロジェクターやZoom共有に最適。</p>
+            <div class="eh-card-meta"><span>A4横</span><span>スライド形式</span><span>画面共有に最適</span></div>
+            <button type="button" class="btn btn-primary btn-block" id="btn-eh-pdf-landscape">
+              <span data-icon="layers"></span>この形式で書き出し
+            </button>
+          </div>
+
+          <!-- 3. A4縦 調査白書型PDF -->
+          <div class="export-hub-card" id="eh-card-pdf-report">
+            <div class="eh-card-badge">詳細調査・白書</div>
+            <div class="eh-card-icon">📘</div>
+            <h3>A4縦 調査白書・詳細レポート (PDF)</h3>
+            <p>表紙・目次・各章の論述・比較表・出典を完全収録した、納品・保存版の本格リサーチ白書。</p>
+            <div class="eh-card-meta"><span>A4縦</span><span>複数ページ白書</span><span>目次リンク付き</span></div>
+            <button type="button" class="btn btn-primary btn-block" id="btn-eh-pdf-report">
+              <span data-icon="book-open"></span>この形式で書き出し
+            </button>
+          </div>
+
+          <!-- 4. PowerPoint (.pptx) -->
+          <div class="export-hub-card" id="eh-card-pptx">
+            <div class="eh-card-badge">自由編集・加筆</div>
+            <div class="eh-card-icon">📊</div>
+            <h3>PowerPoint プレゼン (.pptx)</h3>
+            <p>Microsoft PowerPointで開いて加筆・修正可能。文字量に応じた自動縮小調整済み。</p>
+            <div class="eh-card-meta"><span>.pptx</span><span>自動フォント縮小</span><span>自由編集可</span></div>
+            <button type="button" class="btn btn-secondary btn-block" id="btn-eh-pptx">
+              <span data-icon="monitor"></span>PowerPointで保存
+            </button>
+          </div>
+
+          <!-- 4. Excel (.xlsx) -->
+          <div class="export-hub-card" id="eh-card-xlsx">
+            <div class="eh-card-badge">データ・再集計</div>
+            <div class="eh-card-icon">📈</div>
+            <h3>Excel 商用スプレッドシート (.xlsx)</h3>
+            <p>ExcelJSエンジンによる美しいカラーリングとKPIダッシュボード、列幅自動調整済み。</p>
+            <div class="eh-card-meta"><span>.xlsx</span><span>ExcelJS商用品質</span><span>比較表つき</span></div>
+            <button type="button" class="btn btn-secondary btn-block" id="btn-eh-xlsx">
+              <span data-icon="sheet"></span>Excelで保存
+            </button>
+          </div>
+
+          <!-- 5. Markdown (.md) -->
+          <div class="export-hub-card" id="eh-card-md">
+            <div class="eh-card-badge">Notion / Obsidian</div>
+            <div class="eh-card-icon">📝</div>
+            <h3>Markdown ドキュメント (.md)</h3>
+            <p>見出し、箇条書き、比較表、深掘り知見を整形した標準マークダウン。コピー＆保存対応。</p>
+            <div class="eh-card-meta"><span>.md</span><span>UTF-8</span><span>ナレッジベース連携</span></div>
+            <button type="button" class="btn btn-secondary btn-block" id="btn-eh-md">
+              <span data-icon="hash"></span>Markdownで保存
+            </button>
+          </div>
+
+          <!-- 6. プレーンテキスト (.txt) -->
+          <div class="export-hub-card" id="eh-card-txt">
+            <div class="eh-card-badge">メモ帳・メール共有</div>
+            <div class="eh-card-icon">📋</div>
+            <h3>プレーンテキスト (.txt)</h3>
+            <p>特殊記号を整理し、Windowsメモ帳や社内メール・チャットにそのまま貼れるビジネステキスト。</p>
+            <div class="eh-card-meta"><span>.txt</span><span>UTF-8</span><span>高密度フォーマット</span></div>
+            <button type="button" class="btn btn-secondary btn-block" id="btn-eh-txt">
+              <span data-icon="file-text"></span>テキストで保存
+            </button>
+          </div>
+
+          <!-- 7. Slack / Teams 形式 (v2.14.0) -->
+          <div class="export-hub-card" id="eh-card-slack">
+            <div class="eh-card-badge">チャット・チーム速報</div>
+            <div class="eh-card-icon">💬</div>
+            <h3>Slack / Teams 報告要約</h3>
+            <p>メンション付き・太字・絵文字・主要数値入りの高インパクト要約。ワンクリックでクリップボードへ。</p>
+            <div class="eh-card-meta"><span>チャット用</span><span>1分要約</span><span>即時コピー</span></div>
+            <button type="button" class="btn btn-secondary btn-block" id="btn-eh-slack">
+              <span data-icon="copy"></span>Slack要約をコピー
+            </button>
+          </div>
+
+          <!-- 8. 上長向け稟議・報告メール形式 (v2.14.0) -->
+          <div class="export-hub-card" id="eh-card-email">
+            <div class="eh-card-badge">上長・役員提出</div>
+            <div class="eh-card-icon">✉️</div>
+            <h3>上長向け稟議・報告メール文面</h3>
+            <p>件名・結論・主要ファクト・重要数値・推奨方針が整った、そのまま送れる完成形ビジネスメール。</p>
+            <div class="eh-card-meta"><span>メール用</span><span>ビジネス文面</span><span>即時コピー</span></div>
+            <button type="button" class="btn btn-secondary btn-block" id="btn-eh-email">
+              <span data-icon="copy"></span>報告メール文面をコピー
+            </button>
+          </div>
+        </div>
+      </div>
+      <footer class="modal-foot" style="display: flex; justify-content: flex-end;">
+        <button class="btn btn-ghost" data-close type="button">閉じる</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Theme Designer Modal (v1.19.0) -->
+  <div class="modal" id="modal-theme-designer" role="dialog" aria-modal="true" aria-labelledby="theme-designer-title"
+    hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass" style="max-width: 680px;">
+      <header class="modal-head">
+        <h2 id="theme-designer-title"><span data-icon="palette"></span>商用レポート・ブランドテーマ設定</h2>
+        <button class="btn btn-ghost btn-icon btn-sm" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+      <div class="modal-body theme-designer-wrap">
+        <p class="theme-designer-desc">
+          自社のコーポレートカラーや提案先の企業カラーに合わせて、Web画面・PDF・PowerPoint・Excelの配色を一括で着せ替えます。
+        </p>
+
+        <div class="theme-preview-banner" id="theme-preview-banner">
+          <span>現在プレビュー中: <strong id="theme-preview-name">コーポレート・ネイビー</strong></span>
+          <span style="font-size: 11.5px; opacity: 0.9;">PDF / PPTX / Excel 全連動</span>
+        </div>
+
+        <div class="theme-preset-grid" id="theme-preset-grid"></div>
+
+        <div class="theme-custom-box">
+          <div style="font-size: 12.5px; font-weight: 700; color: var(--text-1);">🎨 カスタム・ブランドカラー指定</div>
+          <div class="theme-custom-inputs">
+            <div class="theme-color-field">
+              <label for="theme-custom-primary">プライマリ (主色):</label>
+              <input type="color" id="theme-custom-primary" value="#2563eb" />
+              <input type="text" id="theme-custom-primary-text" value="#2563eb" maxlength="7" />
+            </div>
+            <div class="theme-color-field">
+              <label for="theme-custom-accent">アクセント (副色):</label>
+              <input type="color" id="theme-custom-accent" value="#06b6d4" />
+              <input type="text" id="theme-custom-accent-text" value="#06b6d4" maxlength="7" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer class="modal-foot" style="display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-save-default-theme" title="今後の新規レポートの初期配色として保存">
+          <span data-icon="check"></span><span>デフォルトとして保存</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-close-theme-designer">
+          <span>決定して適用</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================== SHARE REPORT MODAL (v2.10.0) -->
+  <div class="modal" id="modal-share" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass" style="max-width: 580px;">
+      <header class="modal-head">
+        <h2 class="modal-title" id="share-modal-title"><span data-icon="link"></span>レポートの共有リンク発行</h2>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+      <div class="modal-body" style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+        <div>
+          <label class="field-label sm" for="share-url-input">閲覧専用 共有リンク URL</label>
+          <div class="input-group" style="margin-top: 6px;">
+            <input class="input" type="text" id="share-url-input" readonly spellcheck="false"
+              style="font-family: monospace; font-size: 13px;" />
+            <button class="btn btn-primary" type="button" id="btn-copy-share-url">
+              <span data-icon="copy"></span><span>コピー</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
+          <a href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" id="btn-open-share-preview">
+            <span data-icon="external"></span><span>閲覧専用画面を開く</span>
+          </a>
+        </div>
+
+        <div class="api-guide-quick-card"
+          style="border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.08); margin: 0;">
+          <div class="agq-head">
+            <span class="agq-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">🛡️ 安全な閲覧専用モード</span>
+          </div>
+          <div class="agq-desc" style="font-size: 12px; line-height: 1.6; opacity: 0.9;">
+            ・このリンクを共有された相手は、<strong>APIキー・設定画面・アカウント情報に一切アクセスできません</strong>。<br>
+            ・相手側はログインやキー設定なしで、レポートの閲覧や <strong>PDF / Excel / Markdown / テキスト</strong> のダウンロードが可能です。
+          </div>
+        </div>
+      </div>
+      <footer class="modal-foot" style="display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary btn-sm" data-close>閉じる</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================== WELCOME & ONBOARDING MODAL (v2.11.0) -->
+  <div class="modal" id="modal-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card glass modal-lg welcome-modal-card">
+      <header class="modal-head">
+        <div class="modal-head-title-group">
+          <h2 class="modal-title" id="welcome-modal-title"><span data-icon="sparkles"></span>Research Studio へようこそ！</h2>
+          <p class="modal-subtitle" style="font-size: 13px; color: var(--text-2); margin-top: 4px;">
+            知りたいテーマを入力するだけで、AIがWeb検索から多角分析・商用レポート作成まで全自動で行います。</p>
+        </div>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="閉じる"><span
+            data-icon="x"></span></button>
+      </header>
+
+      <div class="modal-body welcome-modal-body"
+        style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+        <!-- 3ステップ ハイライトカード -->
+        <div class="welcome-steps-grid">
+          <div class="welcome-step-card">
+            <div class="wsc-badge">Step 1</div>
+            <div class="wsc-icon"><span data-icon="search"></span></div>
+            <strong>テーマを入力</strong>
+            <p>市場動向、競合比較、技術調査など、知りたいキーワードを1行入力するだけ。</p>
+          </div>
+          <div class="welcome-step-card">
+            <div class="wsc-badge">Step 2</div>
+            <div class="wsc-icon"><span data-icon="cpu"></span></div>
+            <strong>AIが多角分析</strong>
+            <p>信頼できる公的・一次ソースを巡回し、市場KPI・比較表・レーダーチャートを自動抽出。</p>
+          </div>
+          <div class="welcome-step-card">
+            <div class="wsc-badge">Step 3</div>
+            <div class="wsc-icon"><span data-icon="download"></span></div>
+            <strong>資料書き出し＆共有</strong>
+            <p>ワンクリックでPDF、Excel、スライド、Markdownに出力。閲覧専用URLで手軽に共有。</p>
+          </div>
+        </div>
+
+        <!-- すぐに試せるサンプルテーマ -->
+        <div class="welcome-samples-box">
+          <div class="wsb-title">
+            <span data-icon="play-circle"></span><strong>人気のテーマですぐに試してみる:</strong>
+          </div>
+          <div class="welcome-samples-list">
+            <button type="button" class="btn btn-ghost btn-sm btn-welcome-sample"
+              data-topic="2026年 生成AIエージェントの企業導入動向とROI測定">
+              <span>📊 2026年 生成AIエージェントの企業導入動向とROI測定</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-welcome-sample" data-topic="個人開発ツールのマネタイズ事例と価格設定モデル">
+              <span>🧭 個人開発ツールのマネタイズ事例と価格設定モデル</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-welcome-sample"
+              data-topic="次世代フロントエンドフレームワークの性能・開発体験比較">
+              <span>💻 次世代フロントエンドフレームワークの性能・開発体験比較</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-welcome-sample" data-topic="社内ナレッジ共有ツールの選定基準と失敗事例">
+              <span>⚠️ 社内ナレッジ共有ツールの選定基準と失敗事例</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-foot welcome-modal-foot"
+        style="display: flex; justify-content: space-between; align-items: center;">
+        <label class="welcome-dont-show-label"
+          style="font-size: 12px; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+          <input type="checkbox" id="chk-welcome-dont-show" />
+          <span>次回から自動表示しない</span>
+        </label>
+        <button type="button" class="btn btn-primary" id="btn-welcome-start">
+          <span data-icon="check"></span><span>さっそく使ってみる</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============================================== SHUTDOWN COMPLETED OVERLAY -->
+  <div class="shutdown-completed-overlay" id="shutdown-completed-overlay" hidden>
+    <div class="shutdown-completed-card glass">
+      <div class="shutdown-completed-icon"><span data-icon="power"></span></div>
+      <h2>Research Studio を終了しました</h2>
+      <p>サーバープロセスと起動ウィンドウを正常に停止しました。<br>このブラウザタブは安全に閉じて構いません。</p>
+      <div class="shutdown-completed-actions">
+        <button class="btn btn-secondary" type="button" id="btn-close-window">このタブを閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================== FLOATING SELECTION QUOTE TOOLTIP -->
+  <div class="selection-quote-tooltip" id="selection-quote-tooltip" hidden>
+    <button type="button" class="btn-quote-ask" id="btn-quote-ask">
+      <span class="btn-quote-icon"><span data-icon="sparkles"></span></span>
+      <span class="btn-quote-label">この文章を引用して深掘り質問</span>
+    </button>
+  </div>
+
+  <!-- ============================================== VERSION UPDATE NOTIFICATION -->
+  <div class="version-update-banner glass" id="version-update-banner" hidden>
+    <div class="vub-icon">💡</div>
+    <div class="vub-body">
+      <div class="vub-title"><strong>新バージョン <span id="vub-version-tag"></span> が公開されました</strong></div>
+      <p class="vub-desc" id="vub-version-desc">最新の改善と新機能が利用可能です。</p>
+    </div>
+    <div class="vub-actions">
+      <a href="https://github.com/yuuki16dev/research-studio-local/releases" target="_blank" rel="noopener"
+        class="btn btn-sm btn-primary" id="vub-link">更新内容を見る</a>
+      <button type="button" class="btn btn-ghost btn-sm btn-icon" id="vub-dismiss" title="閉じる" aria-label="閉じる"><span
+          data-icon="x"></span></button>
+    </div>
+  </div>
+
+  <!-- ============================================== FLOATING CROSS SYNTHESIS BAR -->
+  <div class="history-cross-bar" id="history-cross-bar" hidden>
+    <div class="hcb-content glass">
+      <div class="hcb-info">
+        <span class="hcb-icon">🔄</span>
+        <strong class="hcb-count" id="hcb-count">0件選択中</strong>
+        <span class="hcb-hint">（異なる視点・対象の過去リサーチを1本にクロス統合）</span>
+      </div>
+      <div class="hcb-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-cross">キャンセル</button>
+        <button type="button" class="btn btn-primary btn-sm btn-cross-submit" id="btn-submit-cross" disabled>
+          <span data-icon="sparkles"></span><span>横断比較・合体レポートを生成</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+  <div id="print-root"></div>
+
+  <script src="/vendor/xlsx.full.min.js" defer></script>
+  <script src="/vendor/pptxgen.bundle.js" defer></script>
+  <script type="module" src="/js/app.js?v=2.20.1"></script>
+</body>
+
+</html>
