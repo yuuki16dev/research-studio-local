@@ -225,7 +225,7 @@ app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
 /* --------------------------------------------------------------- info */
 let currentPort = PORT;
 
-let pkgVer = '2.20.1';
+let pkgVer = '2.20.2';
 try {
   pkgVer = require('../package.json').version || pkgVer;
 } catch { }
