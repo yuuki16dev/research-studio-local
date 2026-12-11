@@ -18,15 +18,29 @@ test('cloud readiness: Dockerfile exists and configures node 20, chromium, and h
   assert.ok(dockerfile.includes('/api/health'), 'Dockerfile must include healthcheck to /api/health');
 });
 
-test('cloud readiness: render.yaml exists and defines docker web service', () => {
-  const renderYamlPath = path.join(ROOT, 'render.yaml');
-  assert.ok(fs.existsSync(renderYamlPath), 'render.yaml must exist');
-  const yaml = fs.readFileSync(renderYamlPath, 'utf8');
+test('L-11 public repo hygiene: MIT LICENSE exists and cloud-only deployment/legal files or private links are absent', () => {
+  const licensePath = path.join(ROOT, 'LICENSE');
+  assert.ok(fs.existsSync(licensePath), 'Root LICENSE must exist');
+  const licenseText = fs.readFileSync(licensePath, 'utf8');
+  assert.ok(licenseText.includes('MIT License'), 'LICENSE must be standard MIT License');
+  assert.ok(licenseText.includes('Copyright (c) 2026 yuuki16dev'), 'LICENSE must include expected copyright');
 
-  assert.ok(yaml.includes('type: web'), 'render.yaml must define a web service');
-  assert.ok(yaml.includes('env: docker'), 'render.yaml must use docker env');
-  assert.ok(yaml.includes('plan: starter'), 'render.yaml should default to starter plan');
-  assert.ok(yaml.includes('healthCheckPath: /api/health'), 'render.yaml must configure healthCheckPath');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.equal(pkg.license, 'MIT', 'package.json license must be MIT');
+
+  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  assert.ok(readme.includes('MIT License'), 'README.md must state MIT License');
+
+  for (const rel of ['render.yaml', 'docs/cloud-deployment-guide.md', 'public/tokushoho.html', 'public/terms.html']) {
+    assert.equal(fs.existsSync(path.join(ROOT, rel)), false, `Cloud-only file must not exist in public local repo: ${rel}`);
+  }
+
+  const startBat = fs.readFileSync(path.join(ROOT, 'start.bat'), 'utf8');
+  assert.ok(!startBat.includes('yuuki16dev/research_system'), 'start.bat must not link to private repo');
+  assert.ok(startBat.includes('yuuki16dev/research-studio-local/releases'), 'start.bat must link to public local releases');
+
+  const dbCheckTest = fs.readFileSync(path.join(ROOT, 'test', 'cloud-db-check.test.js'), 'utf8');
+  assert.ok(!dbCheckTest.includes('kqbuzfyjzfiyltzecivg'), 'tests must not expose live Supabase project ref');
 });
 
 test('cloud readiness: pdf.js supports CHROME_PATH environment variable and sandbox flags', () => {

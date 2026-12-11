@@ -235,8 +235,8 @@ test('R-7 E2E: Server startup exits with code 1 and logs [FATAL] when Supabase i
 test('R-7 unit: env.normalizeSupabaseUrl cleans whitespace, quotes, trailing slashes, and /rest/v1 suffix', () => {
   const envModule = require('../server/env');
   assert.equal(
-    envModule.normalizeSupabaseUrl('  "https://kqbuzfyjzfiyltzecivg.supabase.co/rest/v1/"  '),
-    'https://kqbuzfyjzfiyltzecivg.supabase.co'
+    envModule.normalizeSupabaseUrl('  "https://example-project.supabase.co/rest/v1/"  '),
+    'https://example-project.supabase.co'
   );
   assert.equal(
     envModule.normalizeSupabaseUrl("'https://example.supabase.co///'"),
@@ -309,12 +309,12 @@ test('R-7 unit: verifyDatabaseSchema stops after connectivity preflight on unrea
 });
 
 test('R-7 unit: buildConnectionFatalError explains DNS ENOTFOUND and Supabase Pause recovery steps', () => {
-  const err = dbCheck.buildConnectionFatalError('kqbuzfyjzfiyltzecivg.supabase.co', {
+  const err = dbCheck.buildConnectionFatalError('example-project.supabase.co', {
     ok: false,
     kind: 'connection',
     name: 'profiles(id,plan,subscription_status)',
     errorCode: 'ENOTFOUND',
-    reason: '接続失敗: getaddrinfo ENOTFOUND kqbuzfyjzfiyltzecivg.supabase.co',
+    reason: '接続失敗: getaddrinfo ENOTFOUND example-project.supabase.co',
   });
   assert.equal(err.code, 'ENOTFOUND');
   assert.match(err.message, /名前解決（DNS）に失敗しました/);

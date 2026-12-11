@@ -44,7 +44,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo.
     echo   もしこの方法で起動できない場合は、もう1つの方法である
     echo   【Node.js不要のワンクリック版（ResearchStudio.exe）】をお試しください:
-    echo     https://github.com/yuuki16dev/research_system/releases
+    echo     https://github.com/yuuki16dev/research-studio-local/releases
     echo.
     echo   詳細なエラーログは以下に記録されています:
     echo     data\logs\error.log
@@ -66,7 +66,7 @@ echo.
 echo   【推奨・最も簡単】Node.js を入れずに使う場合（もう1つの方法）
 echo     GitHub Releases ページからワンクリック版「ResearchStudio.exe」
 echo     をダウンロードしてください。Node.js 不要ですぐに使えます。
-echo     https://github.com/yuuki16dev/research_system/releases
+echo     https://github.com/yuuki16dev/research-studio-local/releases
 echo.
 echo   【通常】Node.js をインストールして使う場合
 echo     公式サイトから Node.js (LTS版 / v18以上) をインストールしてください。
@@ -86,7 +86,7 @@ echo     data\logs\error.log
 echo.
 echo   もし環境要因で解決が難しい場合は、もう1つの方法である
 echo   【Node.js不要のワンクリック版（ResearchStudio.exe）】をお試しください:
-echo     https://github.com/yuuki16dev/research_system/releases
+echo     https://github.com/yuuki16dev/research-studio-local/releases
 echo ======================================================================
 pause
 goto :eof
